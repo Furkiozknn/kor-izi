@@ -61,6 +61,7 @@ Gerçek oyuncuyla, sesle, oyun koluyla ve telefonda denenmedi.
 ## Sürüm
 
 - `v0.1.0`: ilk sürüm. Kor izi kuralı, 4 düşman ve Dev, 10 yükseltme, atölye, 3 araç, aynı klavyede iki kişi.
+- `v0.1.1`: iki kişi menüsü 960x540 ve 640x360 pencereye sığıyor (başlık kırpılıyor, tuş satırı görünmüyordu).
 
 ## Lisans
 

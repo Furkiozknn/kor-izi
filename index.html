@@ -14,7 +14,7 @@
   #gren { position:fixed; inset:-20px; pointer-events:none; opacity:.08; mix-blend-mode:overlay; background-size:160px 160px; }
   #vin { position:fixed; inset:0; pointer-events:none; background:radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(10,5,15,.55) 100%); }
   #acil { position:fixed; inset:0; pointer-events:none; box-shadow:inset 0 0 90px rgba(255,40,40,.0); transition:box-shadow .2s; }
-  .ekran { position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:16px; background:linear-gradient(180deg, rgba(20,15,31,.2), rgba(20,15,31,.75)); z-index:4; }
+  .ekran { position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:6px; overflow:hidden; background:linear-gradient(180deg, rgba(20,15,31,.2), rgba(20,15,31,.75)); z-index:4; }
   .ekran.on { display:flex; }
   .kutu { background:var(--panel); border:1px solid rgba(255,241,224,.14); border-radius:16px; padding:20px 24px; max-width:860px; width:100%; box-shadow:0 12px 40px rgba(0,0,0,.45); }
   h1 { margin:0; font-size:48px; letter-spacing:5px; font-weight:900; line-height:1; background:linear-gradient(180deg,#ffe0a0,#ffb347 45%,#ff5a1f); -webkit-background-clip:text; background-clip:text; color:transparent; }
@@ -74,6 +74,11 @@
   #dokun { position:fixed; inset:auto 0 0 0; height:40%; display:none; pointer-events:none; z-index:3; }
   #dokun.on { display:block; }
   #dokun div { position:absolute; bottom:18px; width:84px; height:84px; border-radius:50%; background:rgba(255,241,224,.12); border:2px solid rgba(255,241,224,.25); display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:800; pointer-events:auto; }
+  /* iki kişi: iki araç satırı yan yana, kartlar yalnız ad ve değer */
+  .iki #aracSira { display:flex; gap:14px; } .iki #aracSira > div { flex:1 1 0; min-width:0; }
+  .iki #aracSira .sec { min-width:0; padding:6px 8px; } .iki #aracSira .sec small.tn, .iki #aracSira .bar { display:none; }
+  .iki #aracSira .sec b { font-size:14px; } .iki #aracSira .sec small { font-size:11px; }
+  .ekran .kutu, #secim > div { transform-origin:center center; }
   @media (max-height:600px) { .kutu { padding:13px 18px; } h1 { font-size:36px; } .alt { margin:4px 0 8px; } h3 { margin:7px 0 5px; } .sec { padding:6px 10px; } .sec b { font-size:15px; } .btn { padding:10px 18px; font-size:16px; } .altsira { margin-top:9px; } #saat b { font-size:26px; } .kart { width:190px; padding:11px; } }
 </style>
 </head>
@@ -95,9 +100,8 @@
   <div class="alt">Kay, arkanda kor bırak, sürüyü yak. Ama dikkat: sıcak iz sürüyü çeker, kendi izinde kalırsan lastik patlar. Şafağa kadar dayan.</div>
   <h3>KİP</h3>
   <div class="sira" id="kipler"></div>
-  <h3 id="aracBas">ARAÇ</h3>
-  <div class="sira" id="araclar"></div>
-  <div id="arac2Kutu"><h3>2. OYUNCUNUN ARACI</h3><div class="sira" id="araclar2"></div></div>
+  <div id="aracSira"><div><h3 id="aracBas">ARAÇ</h3><div class="sira" id="araclar"></div></div>
+  <div id="arac2Kutu"><h3>2. OYUNCUNUN ARACI</h3><div class="sira" id="araclar2"></div></div></div>
   <h3 id="atBas">ATÖLYE</h3>
   <div class="sira" id="atolye"></div>
   <div class="altsira">
@@ -772,7 +776,7 @@ function startGame(o) {
   save.oyun++; persist(); audioInit(); note('Kay ve iz bırak! Kor sürüyü yakar.', '#ffb347', 3);
 }
 window.__start = startGame;
-function show(id) { for (const e of ['menu', 'durak', 'secim', 'sonuc']) $(e).classList.toggle('on', e === id); }
+function show(id) { for (const e of ['menu', 'durak', 'secim', 'sonuc']) $(e).classList.toggle('on', e === id); fitScreens(); }
 function pause(on) { if (on && state === 'play') { state = 'pause'; show('durak'); engOff(); } else if (!on && state === 'pause') { state = 'play'; show(null); last = performance.now(); } }
 function engOff() { if (AC) { setEngine(0, null, false); setEngine(1, null, false); crack.gain.setTargetAtTime(0, AC.currentTime, 0.1); } }
 function toMenu() { demo = null; state = 'menu'; show('menu'); $('hud').classList.remove('on'); $('dokun').classList.remove('on'); engOff(); refreshMenu(); }
@@ -939,7 +943,7 @@ function menuCam(dt) {
   game = g0;
 }
 function resize() { renderer.setSize(innerWidth, innerHeight, false); dust.mat.uniforms.uH.value = fire.mat.uniforms.uH.value = innerHeight * 0.5; }
-addEventListener('resize', resize); resize();
+addEventListener('resize', () => { resize(); fitScreens(); }); resize();
 
 // ---------- menü ----------
 function applyAudio() { if (master) master.gain.value = save.ses ? 0.8 : 0; if (musG) musG.gain.value = save.muzik ? 0.2 : 0; persist(); }
@@ -947,10 +951,10 @@ function refreshMenu() {
   const kip = $('kipler'); kip.innerHTML = '';
   [['Tek kişi', 'WASD ya da oklar, Boşluk ile kay'], ['İki kişi', 'Aynı klavye; iki araç, ortak seviye']].forEach((t, k) => { const b = document.createElement('button'); b.className = 'sec' + (save.kip === k ? ' on' : ''); b.innerHTML = `<b>${t[0]}</b><small>${t[1]}</small>`; b.onclick = () => { save.kip = k; persist(); refreshMenu(); }; kip.appendChild(b); });
   const row = (id, key) => { const el = $(id); el.innerHTML = ''; C.CARS.forEach((c, i) => { const ok = unlocked(i), b = document.createElement('button'); b.className = 'sec' + (save[key] === i ? ' on' : '') + (ok ? '' : ' kilit');
-      b.innerHTML = `<b>${c.ad}</b><small>${ok ? c.tanim : 'Kilitli: toplam ' + c.acil + ' hurda'}</small><small>Gövde ${c.hp} · Hız ${Math.round(c.vtop * 3.6)} km/sa</small>` + (ok ? '' : `<div class="bar"><i style="width:${Math.min(100, save.hurda / c.acil * 100)}%"></i></div>`);
+      b.innerHTML = `<b>${c.ad}</b><small class="tn">${ok ? c.tanim : 'Kilitli: toplam ' + c.acil + ' hurda'}</small><small>Gövde ${c.hp} · ${Math.round(c.vtop * 3.6)} km/sa</small>` + (ok ? '' : `<div class="bar"><i style="width:${Math.min(100, save.hurda / c.acil * 100)}%"></i></div>`);
       b.onclick = () => { if (!ok) return; save[key] = i; persist(); refreshMenu(); }; el.appendChild(b); }); };
   if (!unlocked(save.arac)) save.arac = 0; if (!unlocked(save.arac2)) save.arac2 = 0;
-  row('araclar', 'arac'); row('araclar2', 'arac2'); $('arac2Kutu').style.display = save.kip === 1 ? 'block' : 'none'; $('aracBas').textContent = save.kip === 1 ? '1. OYUNCUNUN ARACI' : 'ARAÇ';
+  row('araclar', 'arac'); row('araclar2', 'arac2'); $('arac2Kutu').style.display = save.kip === 1 ? 'block' : 'none'; $('aracBas').textContent = save.kip === 1 ? '1. OYUNCUNUN ARACI' : 'ARAÇ'; $('menu').firstElementChild.classList.toggle('iki', save.kip === 1);
   const at = $('atolye'); at.innerHTML = ''; $('atBas').textContent = 'ATÖLYE — cüzdan ' + save.cuzdan + ' hurda';
   C.ATOLYE.forEach(a => { const lv = save.at[a.id] || 0, full = lv >= a.max, cost = C.atolyeCost(lv), can = !full && save.cuzdan >= cost, b = document.createElement('button');
     b.className = 'sec' + (can ? '' : ' kilit'); b.innerHTML = `<b>${a.ad}</b><small>${a.tanim} · ${lv}/${a.max}</small><small>${full ? 'tamam' : cost + ' hurda'}</small><div class="bar"><i style="width:${lv / a.max * 100}%"></i></div>`;
@@ -959,6 +963,11 @@ function refreshMenu() {
   $('rekor').textContent = save.oyun ? `En uzun: ${C.fmtTime(save.enUzun)} · En çok yakılan: ${save.enCok} · Şafak: ${save.sabah} · Hurda: ${save.hurda}` : '';
   $('tuslar').innerHTML = save.kip === 1 ? '1. oyuncu: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> + <kbd>Boşluk</kbd> kay · 2. oyuncu: oklar + <kbd>Sağ Shift</kbd> kay · Yükseltme: <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> · <kbd>Esc</kbd> duraklat'
     : '<kbd>W</kbd>/<kbd>↑</kbd> gaz · <kbd>S</kbd>/<kbd>↓</kbd> fren, geri · <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> dön · <kbd>Boşluk</kbd> kay (kor izi) · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> yükseltme · <kbd>Esc</kbd> duraklat · <kbd>M</kbd> müzik · Oyun kolu da olur.';
+  fitScreens();
+}
+// her ekran kutusu pencereye kaydırmasız sığsın: gerekirse orantılı küçült
+function fitScreens() {
+  for (const k of document.querySelectorAll('.ekran.on > .kutu, #secim.on > div')) { k.style.transform = ''; const s = Math.min(1, (innerHeight - 12) / k.offsetHeight, (innerWidth - 12) / k.offsetWidth); if (s < 1) k.style.transform = 'scale(' + s.toFixed(3) + ')'; }
 }
 $('basla').onclick = () => { audioInit(); startGame(); };
 $('sesBtn').onclick = () => { save.ses = !save.ses; applyAudio(); refreshMenu(); };
