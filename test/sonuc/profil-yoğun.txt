@@ -1,0 +1,17 @@
+yoğun: 16 koşu, 93.1 dk; en uzun 8:00; ilk şafak 29.6. dk; araç açılışı Çakal 8.5. dk, Balyoz 21.6. dk
+  koşu 1 (Kum Tilkisi): 4:07 düştü, yakılan 1769 (kor 1622, ezme 147), seviye 11, patlak 1, +646 hurda → 646, atölye 2/1/1/0
+  koşu 2 (Kum Tilkisi): 4:21 düştü, yakılan 1939 (kor 1682, ezme 257), seviye 13, patlak 0, +1015 hurda → 1661, atölye 3/2/2/1
+  koşu 3 (Çakal): 4:56 düştü, yakılan 1956 (kor 1784, ezme 172), seviye 9, patlak 0, +488 hurda → 2149, atölye 3/3/2/1
+  koşu 4 (Çakal): 3:53 düştü, yakılan 1632 (kor 1477, ezme 155), seviye 10, patlak 0, +561 hurda → 2710, atölye 3/3/2/2
+  koşu 5 (Çakal): 4:16 düştü, yakılan 1817 (kor 1639, ezme 178), seviye 12, patlak 0, +931 hurda → 3641, atölye 4/3/3/2
+  koşu 6 (Balyoz): 8:00 ŞAFAK, yakılan 3929 (kor 3336, ezme 593), seviye 23, patlak 0, +4213 hurda → 7854, atölye 5/5/4/3
+  koşu 7 (Balyoz): 8:00 ŞAFAK, yakılan 5998 (kor 5671, ezme 327), seviye 18, patlak 1, +2871 hurda → 10725, atölye 5/5/5/5
+  koşu 8 (Balyoz): 5:47 düştü, yakılan 3420 (kor 3142, ezme 278), seviye 20, patlak 4, +3399 hurda → 14124, atölye 5/5/5/5
+  koşu 9 (Balyoz): 8:00 ŞAFAK, yakılan 6353 (kor 5966, ezme 387), seviye 22, patlak 2, +4732 hurda → 18856, atölye 5/5/5/5
+  koşu 10 (Balyoz): 5:40 düştü, yakılan 3181 (kor 2967, ezme 214), seviye 16, patlak 0, +2071 hurda → 20927, atölye 5/5/5/5
+  koşu 11 (Balyoz): 1:41 düştü, yakılan 191 (kor 162, ezme 29), seviye 3, patlak 1, +78 hurda → 21005, atölye 5/5/5/5
+  koşu 12 (Balyoz): 7:19 düştü, yakılan 5037 (kor 4737, ezme 300), seviye 18, patlak 0, +2975 hurda → 23980, atölye 5/5/5/5
+  koşu 13 (Balyoz): 3:53 düştü, yakılan 1675 (kor 1568, ezme 107), seviye 12, patlak 0, +1032 hurda → 25012, atölye 5/5/5/5
+  koşu 14 (Balyoz): 8:00 ŞAFAK, yakılan 4714 (kor 4418, ezme 296), seviye 20, patlak 2, +4044 hurda → 29056, atölye 5/5/5/5
+  koşu 15 (Balyoz): 8:00 ŞAFAK, yakılan 5477 (kor 5013, ezme 464), seviye 24, patlak 0, +5777 hurda → 34833, atölye 5/5/5/5
+  koşu 16 (Balyoz): 7:12 düştü, yakılan 5141 (kor 4829, ezme 312), seviye 18, patlak 2, +2729 hurda → 37562, atölye 5/5/5/5

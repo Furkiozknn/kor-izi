@@ -1,0 +1,67 @@
+# Kor İzi
+
+Gece çölünde arabayla hayatta kalma: kay, arkanda kor izi bırak, sürüyü yak, şafağa kadar dayan.
+Tek kişi ya da aynı klavyede iki kişi.
+
+A top-down car survival game for the browser: drift to leave a trail of embers that burns the horde,
+but the hot trail also pulls the horde toward you, and staying on your own trail blows a tyre.
+Hold out for eight minutes until dawn. Solo or two players on one keyboard. One HTML file, three.js.
+
+**Oyna / Play:** https://furkiozknn.github.io/kor-izi/ · [itch.io](https://furkiozknn.itch.io/kor-izi)
+
+![Kor İzi](yayin-gorsel/afis.png)
+
+## Kural
+
+- Kayarken (Boşluk ya da sert dönüş) arka tekerlerden **kor izi** düşer. Kor, üstünden geçen düşmanı yakar ve birkaç saniyede söner.
+- Sıcak iz yakındaki sürüyü kendine çeker.
+- Kendi sıcak izinde kalırsan lastik ısınır, dolunca patlar: tutuş düşer ve hasar alırsın. İzi dik kesmek güvenlidir.
+- Hızlıyken çarparak ezersin; yavaşken düşmanlar tutunup pençeler.
+
+## İçerik
+
+- Dört düşman: Yürüyen, Koşucu, İri ve 3. ile 6. dakikada gelen Dev. Her dakika başı sürü dalgası.
+- Hurda topla, seviye atla, üç karttan birini seç (10 yükseltme).
+- Koşular arası atölye (gövde, kor, motor, mıknatıs; beşer seviye) ve üç araç (Kum Tilkisi, Çakal, Balyoz).
+- 8 dakika dayanırsan şafak söker.
+
+## Kontroller
+
+| Eylem | 1. oyuncu | 2. oyuncu |
+|---|---|---|
+| Gaz, fren, direksiyon | W A S D (tek kişide oklar da olur) | Ok tuşları |
+| Kayma (el freni) | Boşluk ya da Sol Shift | Sağ Shift ya da Enter |
+| Yükseltme seç | 1 / 2 / 3 | |
+| Müzik | M | |
+| Duraklat | Esc | |
+
+Oyun kolu ve dokunmatik düğmeler de var (gerçek cihazla denenmedi).
+
+## Yerelde çalıştırma
+
+```
+python -m http.server 8104 --bind 127.0.0.1
+```
+
+Sonra tarayıcıda `http://127.0.0.1:8104/` adresini aç. three.js CDN'den yüklenir, internet gerekir.
+Testler: `node test/core.test.mjs`
+
+## Yapı
+
+- `index.html`: oyunun tamamı (çekirdek mantık ayrı bir betik bloğunda, görünüm ve ses ayrı)
+- `test/`: çekirdek testleri, oyuncu profili benzetimi, tarayıcıda gerçek girdiyle oynatma araçları
+- `DURUM.md`: durum, `DEGERLENDIRME.md`: oyuncu profilleriyle değerlendirme, `REKABET.md`: rakip incelemesi
+
+## Bilinen eksikler
+
+Prototip. Tek arena var. Atölye yaklaşık 45 dakikada doluyor, sonrası için hedef yok. Tuş atama ve çevrimiçi yok.
+Kalabalık sürüde (150+ düşman) kare hızı düşebilir; oyun o zaman çözünürlüğü kendiliğinden azaltır.
+Gerçek oyuncuyla, sesle, oyun koluyla ve telefonda denenmedi.
+
+## Sürüm
+
+- `v0.1.0`: ilk sürüm. Kor izi kuralı, 4 düşman ve Dev, 10 yükseltme, atölye, 3 araç, aynı klavyede iki kişi.
+
+## Lisans
+
+MIT. Bkz. [LICENSE](LICENSE).

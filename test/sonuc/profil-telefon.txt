@@ -1,0 +1,6 @@
+telefon: 5 koşu, 16.4 dk; en uzun 5:25; ilk şafak yok; araç açılışı Çakal 13.6. dk
+  koşu 1 (Kum Tilkisi): 3:19 düştü, yakılan 1094 (kor 952, ezme 142), seviye 8, patlak 0, +327 hurda → 327, atölye 1/1/1/0
+  koşu 2 (Kum Tilkisi): 2:55 düştü, yakılan 861 (kor 782, ezme 79), seviye 6, patlak 0, +156 hurda → 483, atölye 1/1/1/1
+  koşu 3 (Kum Tilkisi): 1:53 düştü, yakılan 180 (kor 147, ezme 33), seviye 3, patlak 0, +45 hurda → 528, atölye 1/1/1/1
+  koşu 4 (Kum Tilkisi): 5:25 düştü, yakılan 2864 (kor 2511, ezme 353), seviye 13, patlak 0, +997 hurda → 1525, atölye 3/2/1/1
+  koşu 5 (Kum Tilkisi): 2:47 düştü, yakılan 478 (kor 405, ezme 73), seviye 5, patlak 1, +136 hurda → 1661, atölye 3/2/2/1

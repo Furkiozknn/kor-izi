@@ -1,0 +1,94 @@
+// Kor İzi çekirdek testleri: node test/core.test.mjs
+import fs from 'node:fs';
+const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+new Function(html.match(/<script id="core">([\s\S]*?)<\/script>/)[1])();
+const C = globalThis.Core, DT = C.DT, t0 = Date.now();
+let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('HATA: ' + m); } };
+const run = (g, sec, inpFn, pick) => { const by = { iz: 0, ezme: 0 }; for (let i = 0; i < sec * 60 && !g.over; i++) { g.step(g.cars.map(c => inpFn(g, c))); for (const e of g.events) if (e.t === 'kill') by[e.by]++; if (g.choice) g.choose(pick ? pick(g) : 0); } return by; };
+
+// 1) Araç: düz yolda hızlanır, el freniyle kayar ve iz bırakır, kayma bitince iz durur
+{
+  const g = new C.Game({ cars: [0], seed: 1 }); g.spawnRate = () => 0; g.bosses = [];
+  for (let i = 0; i < 120; i++) g.step([{ t: 1, b: 0, s: 0, h: 0 }]);
+  const v = g.cars[0].speed(); ok(v > 15, 'araç hızlanmıyor (' + v.toFixed(1) + ')'); ok(g.tHead === 0, 'düz giderken iz bıraktı');
+  for (let i = 0; i < 50; i++) g.step([{ t: 0.7, b: 0, s: 1, h: 1 }]);
+  ok(g.tHead > 8, 'kayarken iz yok (' + g.tHead + ')');
+  const n = g.tHead; for (let i = 0; i < 60; i++) g.step([{ t: 0.5, b: 0, s: 0, h: 0 }]); const n2 = g.tHead; for (let i = 0; i < 60; i++) g.step([{ t: 0.5, b: 0, s: 0, h: 0 }]); ok(g.tHead === n2, 'kayma bitince iz sürüyor');
+  console.log(`araç: 2 sn'de ${(v * 3.6).toFixed(0)} km/s, kayma izi ${n} parça`);
+}
+// 2) İz hasar verir ve yaşlanınca söner
+{
+  const g = new C.Game({ cars: [0], seed: 2 }); g.spawnRate = () => 0; g.bosses = []; g.rocks = [];
+  g.addTrail(20, -5, 20, 5, 0); const i = g.spawn(0, 20, 0); g.cars[0].x = -100;
+  for (let k = 0; k < 60; k++) g.step([{ t: 0, b: 1, s: 0, h: 0 }]);
+  ok(!g.f.alive[i], 'kor izi düşmanı öldürmedi');
+  const g2 = new C.Game({ cars: [0], seed: 2 }); g2.spawnRate = () => 0; g2.bosses = []; g2.rocks = []; g2.cars[0].x = -100;
+  g2.addTrail(20, -5, 20, 5, 0); for (let k = 0; k < 60 * 6; k++) g2.step([{ t: 0, b: 1, s: 0, h: 0 }]);
+  const j = g2.spawn(0, 20, 0); for (let k = 0; k < 60; k++) g2.step([{ t: 0, b: 1, s: 0, h: 0 }]);
+  ok(g2.f.alive[j], 'sönmüş iz hâlâ yakıyor');
+}
+// 3) Sıcak iz sürüyü çeker: araç uzaktayken düşman ize yürür
+{
+  const g = new C.Game({ cars: [0], seed: 3 }); g.spawnRate = () => 0; g.bosses = []; g.rocks = [];
+  g.cars[0].x = 0; g.cars[0].z = 0; const i = g.spawn(0, 40, 0); for (let k = 0; k < 30; k++) g.addTrail(30, -6 + k * 0.4, 30, -5.6 + k * 0.4, 0);
+  const d0 = Math.hypot(g.f.x[i] - 30, g.f.z[i]); for (let k = 0; k < 60 * 1.5; k++) g.step([{ t: 0, b: 1, s: 0, h: 0 }]);
+  ok(!g.f.alive[i] || Math.hypot(g.f.x[i] - 30, g.f.z[i]) < d0 - 3, 'düşman ize çekilmedi');
+}
+// 4) Kendi sıcak izinde kalmak lastiği ısıtır ve patlatır; kısa geçiş patlatmaz
+{
+  const mk = () => { const g = new C.Game({ cars: [0], seed: 4 }); g.spawnRate = () => 0; g.bosses = []; g.rocks = []; for (let k = 0; k < 150; k++) g.addTrail(k * 0.8, 0, k * 0.8 + 0.8, 0, 0); for (let k = 0; k < 40; k++) g.step([{ t: 0, b: 1, s: 0, h: 0 }]); const c = g.cars[0]; c.x = 2; c.z = 0; c.h = 0; c.vf = 10; return g; };
+  const g = mk(); let burst = 0; for (let k = 0; k < 60 * 4 && !burst; k++) { g.step([{ t: 0.15, b: 0, s: 0, h: 0 }]); for (const e of g.events) if (e.t === "burst") burst++; }
+  ok(burst > 0, 'kendi izinde gitmek lastiği patlatmadı (ısı ' + g.cars[0].heat.toFixed(2) + ')');
+  const g2 = mk(); g2.cars[0].h = Math.PI / 2; g2.cars[0].x = 30; g2.cars[0].z = -10; let b2 = 0; for (let k = 0; k < 90; k++) { g2.step([{ t: 1, b: 0, s: 0, h: 0 }]); for (const e of g2.events) if (e.t === 'burst') b2++; }
+  ok(b2 === 0 && g2.cars[0].heat < 0.3, 'izi dik kesmek patlattı');
+  console.log(`kendi izi: ${(g.t - 40 / 60).toFixed(1)} sn'de patlak; dik geçiş ısısı ${g2.cars[0].heat.toFixed(2)}`);
+}
+// 4b) Sürekli el freniyle daire: kayma tutucu dönmeyi engeller, hız korunur
+{
+  const g = new C.Game({ cars: [0], seed: 4 }); g.spawnRate = () => 0; g.bosses = []; g.rocks = [];
+  for (let k = 0; k < 90; k++) g.step([{ t: 1, b: 0, s: 0, h: 0 }]); for (let k = 0; k < 300; k++) g.step([{ t: 1, b: 0, s: 1, h: 1 }]);
+  ok(g.cars[0].speed() > 9 && Math.abs(g.cars[0].slipR) < 0.8, 'uzun kayma sürdürülemiyor');
+}
+// 5) Yavaşken pençe hasarı, hızlıyken ezme
+{
+  const g = new C.Game({ cars: [0], seed: 5 }); g.spawnRate = () => 0; g.bosses = []; g.rocks = [];
+  for (let k = 0; k < 8; k++) g.spawn(0, -4 + 1.6 * Math.cos(k * 0.8), 1.6 * Math.sin(k * 0.8));
+  const hp0 = g.cars[0].hp; for (let k = 0; k < 120; k++) g.step([{ t: 0, b: 1, s: 0, h: 0 }]);
+  ok(g.cars[0].hp < hp0 - 5, 'duran araca sürü zarar vermiyor');
+  const g2 = new C.Game({ cars: [0], seed: 5 }); g2.spawnRate = () => 0; g2.bosses = []; g2.rocks = [];
+  g2.cars[0].h = 0; g2.cars[0].vf = 25; const i = g2.spawn(0, 12, 0); for (let k = 0; k < 40; k++) g2.step([{ t: 1, b: 0, s: 0, h: 0 }]);
+  ok(!g2.f.alive[i], 'hızlı araç yürüyeni ezmedi');
+  const g3 = new C.Game({ cars: [0], seed: 5 }); g3.spawnRate = () => 0; g3.bosses = []; g3.rocks = [];
+  g3.cars[0].h = 0; g3.cars[0].vf = 9; const j = g3.spawn(2, 8, 0); for (let k = 0; k < 40; k++) g3.step([{ t: 0, b: 0, s: 0, h: 0 }]);
+  ok(g3.f.alive[j], 'yavaş araç iriyi tek vuruşta ezdi');
+}
+// 6) Tam koşu: botla 8 dk; ölüm kaynakları (iz ve ezme ikisi de önemli), seviye, belirlenimcilik
+{
+  const mk = () => new C.Game({ cars: [0], seed: 11 }), mkF = () => new C.Game({ cars: [0], seed: 11, atolye: { govde: 5, kor: 5, motor: 5, miknatis: 5 } });
+  const a = mk(), byA = run(a, C.WIN_T + 2, (g, c) => C.botInput(g, c, { drift: 0.6 }));
+  const b = mk(), byB = run(b, C.WIN_T + 2, (g, c) => C.botInput(g, c, { drift: 0.6 }));
+  ok(a.kills === b.kills && a.t === b.t, 'oyun belirlenimci değil');
+  ok(byA.iz > 0.25 * a.kills, 'kor izi öldürmelerin çeyreğinden az (' + byA.iz + '/' + a.kills + ')');
+  ok(byA.ezme > 0.05 * a.kills, 'ezme çok az');
+  const f = mkF(); run(f, C.WIN_T + 2, (g, c) => C.botInput(g, c, { drift: 0.6 }));
+  ok(f.won, 'atölyesi tam bot şafağı göremedi (' + C.fmtTime(f.t) + ')');
+  console.log(`bot, atölye tam: ${f.won ? 'ŞAFAK' : 'düştü ' + C.fmtTime(f.t)}, öldürme ${f.kills}, seviye ${f.level}`);
+  console.log(`bot 8 dk (atölye yok): süre ${C.fmtTime(a.t)}, ${a.won ? 'ŞAFAK (kazandı)' : 'düştü'}, can ${a.cars[0].hp.toFixed(0)}, öldürme ${a.kills} (iz ${byA.iz}, ezme ${byA.ezme}), seviye ${a.level}, en çok canlı düşman ${a.NF}`);
+  // izsiz (el freni yok) bot: iz kuralının etkisi
+  const c = mk(), byC = run(c, C.WIN_T + 2, (g, k) => C.botInput(g, k, { drift: 0 }));
+  console.log(`izsiz bot: süre ${C.fmtTime(c.t)}, ${c.won ? 'kazandı' : 'düştü'}, öldürme ${c.kills} (iz ${byC.iz}, ezme ${byC.ezme}), seviye ${c.level}`);
+  ok(a.kills > c.kills, 'kayan bot kaymayan bottan az öldürüyor');
+}
+// 7) İki oyuncu: iki araç, ortak seviye, ikisi de düşünce oyun biter
+{
+  const g = new C.Game({ cars: [0, 2], seed: 12 }); const by = run(g, 120, (gg, c) => C.botInput(gg, c, { drift: 0.5, dir: c.idx ? -1 : 1 }));
+  ok(g.cars.length === 2 && g.level > 1, 'iki oyunculu oyun ilerlemiyor');
+  console.log(`iki oyuncu 2 dk: öldürme ${g.kills}, seviye ${g.level}, can ${g.cars.map(c => c.hp.toFixed(0)).join('/')}`);
+}
+// 8) Yükseltme seçimi tutarlı
+{
+  const g = new C.Game({ cars: [0], seed: 13 }); g.choice = g.offer(); ok(g.choice.length === 3 && new Set(g.choice).size === 3, 'yükseltme önerisi bozuk');
+  const id = g.choice[0]; g.choose(0); ok(id === 'tamir' || g.up[id] === 1, 'seçim uygulanmadı');
+}
+console.log(`${fails === 0 ? 'TÜM TESTLER GEÇTİ' : fails + ' HATA'}  (${((Date.now() - t0) / 1000).toFixed(1)} sn)`);
+process.exitCode = fails ? 1 : 0;

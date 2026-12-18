@@ -1,0 +1,10 @@
+keşifçi: 9 koşu, 35.6 dk; en uzun 5:53; ilk şafak yok; araç açılışı Çakal 9.1. dk, Balyoz 17.1. dk
+  koşu 1 (Kum Tilkisi): 4:39 düştü, yakılan 2236 (kor 1952, ezme 284), seviye 14, patlak 0, +1066 hurda → 1066, atölye 2/2/1/1
+  koşu 2 (Kum Tilkisi): 4:27 düştü, yakılan 1825 (kor 1637, ezme 188), seviye 13, patlak 0, +955 hurda → 2021, atölye 3/2/2/2
+  koşu 3 (Çakal): 3:30 düştü, yakılan 1010 (kor 865, ezme 145), seviye 10, patlak 0, +587 hurda → 2608, atölye 3/3/2/2
+  koşu 4 (Çakal): 4:28 düştü, yakılan 1196 (kor 1014, ezme 182), seviye 8, patlak 0, +409 hurda → 3017, atölye 3/3/3/2
+  koşu 5 (Balyoz): 5:53 düştü, yakılan 2728 (kor 2495, ezme 233), seviye 14, patlak 0, +1231 hurda → 4248, atölye 4/3/3/3
+  koşu 6 (Çakal): 2:10 düştü, yakılan 315 (kor 259, ezme 56), seviye 5, patlak 0, +149 hurda → 4397, atölye 4/3/3/3
+  koşu 7 (Çakal): 2:29 düştü, yakılan 367 (kor 315, ezme 52), seviye 4, patlak 0, +99 hurda → 4496, atölye 4/3/3/3
+  koşu 8 (Balyoz): 4:29 düştü, yakılan 1626 (kor 1379, ezme 247), seviye 14, patlak 1, +1350 hurda → 5846, atölye 4/4/4/3
+  koşu 9 (Kum Tilkisi): 3:27 düştü, yakılan 1182 (kor 1084, ezme 98), seviye 9, patlak 0, +469 hurda → 6315, atölye 4/4/4/4
