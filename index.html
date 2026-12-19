@@ -11,9 +11,9 @@
   * { box-sizing:border-box; }
   html, body { margin:0; height:100%; overflow:hidden; background:var(--gece); color:var(--metin); font-family:'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; user-select:none; -webkit-user-select:none; touch-action:none; }
   canvas#gl { position:fixed; inset:0; width:100%; height:100%; display:block; }
-  #gren { position:fixed; inset:-20px; pointer-events:none; opacity:.08; mix-blend-mode:overlay; background-size:160px 160px; }
+  #gren { position:fixed; inset:-20px; pointer-events:none; opacity:.045; background-size:160px 160px; } /* karışım kipi yok: tam ekran overlay karışımı zayıf GPU'da pahalı */
   #vin { position:fixed; inset:0; pointer-events:none; background:radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(10,5,15,.55) 100%); }
-  #acil { position:fixed; inset:0; pointer-events:none; box-shadow:inset 0 0 90px rgba(255,40,40,.0); transition:box-shadow .2s; }
+  #acil { position:fixed; inset:0; pointer-events:none; opacity:0; will-change:opacity; background:radial-gradient(ellipse at center, rgba(255,40,40,0) 62%, rgba(255,40,40,.55) 100%); } /* yalnız saydamlık değişir: her karede yeniden boyama yok */
   .ekran { position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:6px; overflow:hidden; background:linear-gradient(180deg, rgba(20,15,31,.2), rgba(20,15,31,.75)); z-index:4; }
   .ekran.on { display:flex; }
   .kutu { background:var(--panel); border:1px solid rgba(255,241,224,.14); border-radius:16px; padding:20px 24px; max-width:860px; width:100%; box-shadow:0 12px 40px rgba(0,0,0,.45); }
@@ -108,6 +108,7 @@
     <button class="btn" id="basla">BAŞLA</button>
     <button class="btn ikincil" id="sesBtn">Ses: açık</button>
     <button class="btn ikincil" id="muzBtn">Müzik: açık</button>
+    <button class="btn ikincil" id="kadBtn" title="Şafak gördükçe yeni kademe açılır">Kademe</button>
     <span class="ipucu" id="rekor"></span>
   </div>
   <div class="ipucu" style="margin-top:10px" id="tuslar"></div>
@@ -133,6 +134,8 @@
 (function () {
 'use strict';
 const DT = 1 / 60, SUB = 2, G = 9.81, ARENA = 300, WIN_T = 480;
+// kor kademesi: şafak görülünce bir sonraki açılır; sürü daha dayanıklı ve kalabalık, hurda daha bol
+const KADEME_MAX = 5, kademeHp = k => 1 + 0.2 * k, kademeRate = k => 1 + 0.1 * k, kademeScrap = k => 1 + 0.25 * k;
 function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const wrapA = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
@@ -239,6 +242,7 @@ function Game(opts) {
   this.at = Object.assign({ govde: 0, kor: 0, motor: 0, miknatis: 0 }, opts.atolye || {});
   for (const c of this.cars) c.hp = c.maxHp = Math.round(c.maxHp * (1 + 0.12 * this.at.govde));
   this.level = 1; this.xp = 0; this.need = xpNeed(1); this.choice = null; this.kills = 0; this.scrap = 0;
+  this.kad = Math.max(0, Math.min(KADEME_MAX, opts.kademe | 0));
   // engeller: kayalar ve araç enkazları (daire)
   this.rocks = []; const r = this.rng;
   for (let k = 0; k < 70; k++) { const x = (r() * 2 - 1) * (ARENA - 20), z = (r() * 2 - 1) * (ARENA - 20); if (Math.hypot(x, z) < 30) continue; this.rocks.push({ x, z, r: 2 + r() * 4.5, kind: r() < 0.25 ? 1 : 0 }); }
@@ -266,7 +270,7 @@ Game.prototype.applyUps = function () {
 };
 Game.prototype.spawn = function (type, x, z) {
   const f = this.f; for (let i = 0; i < this.NF; i++) if (!f.alive[i]) {
-    f.alive[i] = 1; f.type[i] = type; f.x[i] = x; f.z[i] = z; f.vx[i] = f.vz[i] = 0; f.hp[i] = FOES[type].hp * (1 + this.t / 170); f.think[i] = this.rng() * 0.5; f.tx[i] = x; f.tz[i] = z; f.burn[i] = 0; f.hitT[i] = 0; this.nAlive++; return i; }
+    f.alive[i] = 1; f.type[i] = type; f.x[i] = x; f.z[i] = z; f.vx[i] = f.vz[i] = 0; f.hp[i] = FOES[type].hp * (1 + this.t / 170) * kademeHp(this.kad); f.think[i] = this.rng() * 0.5; f.tx[i] = x; f.tz[i] = z; f.burn[i] = 0; f.hitT[i] = 0; this.nAlive++; return i; }
   return -1;
 };
 Game.prototype.spawnRing = function (type) {
@@ -282,7 +286,7 @@ Game.prototype.spawnRing = function (type) {
 // dalga temposu: gerilim ve nefes sırayla (her 60 sn'nin son 12 sn'si sakin), zamanla yoğunlaşır
 Game.prototype.spawnRate = function () {
   const t = this.t, calm = (t % 60) > 48 ? 0.25 : 1;
-  return (1.5 + t / 16) * calm;
+  return (1.5 + t / 16) * calm * kademeRate(this.kad);
 };
 Game.prototype.waveType = function () {
   const t = this.t, r = this.rng();
@@ -430,7 +434,7 @@ Game.prototype.gemsTick = function () {
   for (let g = this.gems.length - 1; g >= 0; g--) {
     const o = this.gems[g]; let got = false;
     for (const c of alive) { const dx = c.x - o.x, dz = c.z - o.z, d = Math.hypot(dx, dz); if (d < R) { o.x += dx / d * Math.min(d, 30 * DT); o.z += dz / d * Math.min(d, 30 * DT); } if (d < 1.6) got = true; }
-    if (got) { this.gems.splice(g, 1); this.xp += o.v; this.scrap += o.v * (1 + 0.08 * this.at.miknatis); this.ev({ t: 'gem' }); }
+    if (got) { this.gems.splice(g, 1); this.xp += o.v; this.scrap += o.v * (1 + 0.08 * this.at.miknatis) * kademeScrap(this.kad); this.ev({ t: 'gem' }); }
   }
   if (this.gems.length > 400) this.gems.splice(0, this.gems.length - 400);
   if (this.xp >= this.need) { this.xp -= this.need; this.level++; this.need = xpNeed(this.level); this.choice = this.offer(); this.ev({ t: 'level', lv: this.level }); }
@@ -468,7 +472,7 @@ function botInput(g, c, o) {
   const h = dr > 0 && Math.abs(err) > 0.5 && sp > 12 && (g.steps % 90) < 90 * dr ? 1 : 0;
   return { t: Math.abs(err) > 2.2 && sp > 14 ? 0.3 : 1, b: 0, s, h };
 }
-globalThis.Core = { ATOLYE, atolyeCost, DT, ARENA, WIN_T, CARS, FOES, UPS, Car, Game, xpNeed, keySteer, fmtTime, botInput, mulberry32, clamp, wrapA, segDist, worldV };
+globalThis.Core = { KADEME_MAX, kademeHp, kademeRate, kademeScrap, ATOLYE, atolyeCost, DT, ARENA, WIN_T, CARS, FOES, UPS, Car, Game, xpNeed, keySteer, fmtTime, botInput, mulberry32, clamp, wrapA, segDist, worldV };
 })();
 </script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
@@ -487,7 +491,7 @@ const PAL = {
 };
 // ---------- kayıt ----------
 const SKEY = 'kor-izi-1';
-const save = Object.assign({ cuzdan: 0, at: { govde: 0, kor: 0, motor: 0, miknatis: 0 }, hurda: 0, enUzun: 0, enCok: 0, sabah: 0, arac: 0, arac2: 2, kip: 0, ses: true, muzik: true, oyun: 0 }, (() => { try { return JSON.parse(localStorage.getItem(SKEY)) || {}; } catch (e) { return {}; } })());
+const save = Object.assign({ cuzdan: 0, at: { govde: 0, kor: 0, motor: 0, miknatis: 0 }, hurda: 0, enUzun: 0, enCok: 0, sabah: 0, kadAcik: 0, kad: 0, enKad: -1, arac: 0, arac2: 2, kip: 0, ses: true, muzik: true, oyun: 0 }, (() => { try { return JSON.parse(localStorage.getItem(SKEY)) || {}; } catch (e) { return {}; } })());
 const persist = () => { try { localStorage.setItem(SKEY, JSON.stringify(save)); } catch (e) {} };
 window.__save = save;
 const unlocked = ci => save.hurda >= C.CARS[ci].acil;
@@ -674,13 +678,14 @@ function Pool(N, additive) {
     fragmentShader: 'varying vec4 vC; void main(){ vec2 q = gl_PointCoord - 0.5; float d = dot(q,q); if (d > 0.25) discard; gl_FragColor = vec4(vC.rgb, vC.a * smoothstep(0.25, 0.02, d)); }' });
   const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; pts.renderOrder = additive ? 4 : 3; scene.add(pts);
   let head = 0;
-  return { mat, emit(x, y, z, vx, vy, vz, life, size, c, a, grow) { const i = head++ % N; P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z; V[i * 3] = vx; V[i * 3 + 1] = vy; V[i * 3 + 2] = vz; L[i] = L0[i] = life; S[i] = size; Gr[i] = grow || 0; col[i * 4] = c.r; col[i * 4 + 1] = c.g; col[i * 4 + 2] = c.b; col[i * 4 + 3] = a; },
+  return { mat, emit(x, y, z, vx, vy, vz, life, size, c, a, grow) { if (lowQ && Math.random() < 0.5) return; const i = head++ % N; P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z; V[i * 3] = vx; V[i * 3 + 1] = vy; V[i * 3 + 2] = vz; L[i] = L0[i] = life; S[i] = size; Gr[i] = grow || 0; col[i * 4] = c.r; col[i * 4 + 1] = c.g; col[i * 4 + 2] = c.b; col[i * 4 + 3] = a; },
     step(dt, grav) { for (let i = 0; i < N; i++) { if (L[i] <= 0) { Cc[i * 4 + 3] = 0; continue; } L[i] -= dt; const k = Math.max(0, L[i] / L0[i]);
         P[i * 3] += V[i * 3] * dt; P[i * 3 + 1] += V[i * 3 + 1] * dt; P[i * 3 + 2] += V[i * 3 + 2] * dt; V[i * 3] *= 1 - 1.5 * dt; V[i * 3 + 2] *= 1 - 1.5 * dt; V[i * 3 + 1] = V[i * 3 + 1] * (1 - 0.6 * dt) - grav * dt; if (P[i * 3 + 1] < 0.05) { P[i * 3 + 1] = 0.05; V[i * 3 + 1] *= -0.3; }
         S[i] += Gr[i] * dt; Cc[i * 4] = col[i * 4]; Cc[i * 4 + 1] = col[i * 4 + 1]; Cc[i * 4 + 2] = col[i * 4 + 2]; Cc[i * 4 + 3] = col[i * 4 + 3] * Math.min(1, k * 1.8) * (k > 0.9 ? (1 - k) / 0.1 : 1); }
       geo.attributes.position.needsUpdate = true; geo.attributes.c.needsUpdate = true; geo.attributes.s.needsUpdate = true; },
     clear() { L.fill(0); } };
 }
+let lowQ = false; window.__lowQ = () => lowQ; // düşük kalite basamağı (kare hızı kancası)
 const dust = Pool(1300, false), fire = Pool(900, true);
 const COL = { toz: [new THREE.Color(0x8a7088), new THREE.Color(0x9c7f8c), new THREE.Color(0x7a6478)], kul: new THREE.Color(0x3a3040), kor: new THREE.Color(0xffa040), kor2: new THREE.Color(0xff5a1f), kivilcim: new THREE.Color(0xffd27a), hurda: new THREE.Color(PAL.hurda), beyaz: new THREE.Color(0xfff1e0) };
 const R = Math.random;
@@ -767,7 +772,7 @@ window.__inp = null;
 function startGame(o) {
   o = o || {}; players = o.kip != null ? o.kip + 1 : save.kip + 1;
   const ci = [o.arac != null ? o.arac : save.arac]; if (players === 2) ci.push(o.arac2 != null ? o.arac2 : save.arac2);
-  game = new C.Game({ cars: ci, seed: o.seed || (Date.now() % 100000) + 1, atolye: o.atolye || save.at }); window.__game = game;
+  game = new C.Game({ cars: ci, seed: o.seed || (Date.now() % 100000) + 1, atolye: o.atolye || save.at, kademe: o.kademe != null ? o.kademe : save.kad }); window.__game = game;
   buildWorld(game); resetTrail(); dust.clear(); fire.clear();
   for (const m of carsV) scene.remove(m.g); carsV = game.cars.map((c, i) => { const m = makeCar(ci[i], PAL.arac[ci[i]]); scene.add(m.g); return m; });
   steerS[0] = steerS[1] = 0; acc = 0; last = performance.now(); shake = 0; runStats = { iz: 0, ezme: 0, patlak: 0 };
@@ -811,13 +816,15 @@ function onEvents() {
 }
 function showResult(won) {
   if (state === 'menu') return; state = 'result'; engOff();
-  const earned = Math.round(game.scrap) + (won ? 300 : 0), before = save.hurda; save.hurda += earned; save.cuzdan += earned;
+  const winB = Math.round(300 * C.kademeScrap(game.kad)), earned = Math.round(game.scrap) + (won ? winB : 0), before = save.hurda; let yeniKad = false;
+  if (won) { if (game.kad > save.enKad) save.enKad = game.kad; if (game.kad === save.kadAcik && save.kadAcik < C.KADEME_MAX) { save.kadAcik++; save.kad = save.kadAcik; yeniKad = true; } } save.hurda += earned; save.cuzdan += earned;
   const newly = C.CARS.filter((c, i) => before < c.acil && save.hurda >= c.acil).map(c => c.ad);
   if (game.t > save.enUzun) save.enUzun = game.t; if (game.kills > save.enCok) save.enCok = game.kills; if (won) save.sabah++; persist();
-  $('sonBas').textContent = won ? 'ŞAFAK SÖKTÜ' : 'ARAÇ DÜŞTÜ'; $('sonBas').style.color = won ? 'var(--kor)' : 'var(--kirmizi)';
+  $('sonBas').textContent = won ? (game.kad ? 'KADEME ' + game.kad + ' ŞAFAĞI' : 'ŞAFAK SÖKTÜ') : 'ARAÇ DÜŞTÜ'; $('sonBas').style.color = won ? 'var(--kor)' : 'var(--kirmizi)';
   $('sonAlt').textContent = won ? 'Sürü güneşle küle döndü. Hayatta kaldın.' : 'Şafağa ' + C.fmtTime(C.WIN_T - game.t) + ' kalmıştı.';
-  const rows = [['Dayanılan süre', C.fmtTime(game.t)], ['Yakılan', game.kills + ' (kor ' + runStats.iz + ', ezme ' + runStats.ezme + ')'], ['Seviye', game.level], ['Lastik patlağı', runStats.patlak], ['Kazanılan hurda', '+' + earned + (won ? ' (şafak +300)' : '')], ['Cüzdan (atölye)', save.cuzdan]];
+  const rows = [['Dayanılan süre', C.fmtTime(game.t)], ['Yakılan', game.kills + ' (kor ' + runStats.iz + ', ezme ' + runStats.ezme + ')'], ['Seviye', game.level], ['Lastik patlağı', runStats.patlak], ['Kor kademesi', game.kad ? game.kad + ' (sürü canı +%' + Math.round((C.kademeHp(game.kad) - 1) * 100) + ')' : 'yok'], ['Kazanılan hurda', '+' + earned + (won ? ' (şafak +' + winB + ')' : '')], ['Cüzdan (atölye)', save.cuzdan]];
   if (newly.length) rows.push(['Yeni araç', newly.join(', ')]);
+  if (yeniKad) rows.push(['Yeni kademe açıldı', save.kadAcik + ' · sürü daha güçlü, hurda daha bol']);
   $('sonTab').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join(''); show('sonuc');
 }
 
@@ -883,20 +890,23 @@ function updateCam(dt) {
   cam.position.set(camT.x + sx, camT.d * 0.86, camT.z + camT.d * 0.52 + sz); cam.lookAt(camT.x + sx, 0, camT.z + sz);
   const aspect = innerWidth / innerHeight; cam.aspect = aspect; cam.fov = aspect < 1.2 ? 62 : 48; cam.updateProjectionMatrix();
 }
-const hudQ = { sv: $('sv'), saat: $('saat').firstChild, olum: $('olum').firstChild, xp: $('xp').firstChild, oy: [0, 1].map(p => { const r = document.querySelector('.oy.p' + p); return { cub: r.querySelector('.cub i'), isi: r.querySelector('.isi i'), ety: r.querySelector('.ety') }; }) };
+const hudQ = { acil: $('acil'), sv: $('sv'), saat: $('saat').firstChild, olum: $('olum').firstChild, xp: $('xp').firstChild, oy: [0, 1].map(p => { const r = document.querySelector('.oy.p' + p); return { cub: r.querySelector('.cub i'), isi: r.querySelector('.isi i'), ety: r.querySelector('.ety') }; }) };
 const v3 = new THREE.Vector3();
+// arayüz yazımları yalnız değer değişince (her karede DOM yazmak yerleşim ve boyama maliyeti doğurur)
+const hudC = new Map();
+function put(el, prop, v) { let o = hudC.get(el); if (!o) hudC.set(el, o = {}); if (o[prop] === v) return; o[prop] = v; if (prop === 'html') el.innerHTML = v; else if (prop === 'text') el.textContent = v; else if (prop === 'cls') el.className = v; else el.style[prop] = v; }
 function updateHud() {
-  const g = game; hudQ.sv.innerHTML = 'SV ' + g.level + '<small>' + Math.round(g.scrap) + ' hurda</small>'; hudQ.saat.textContent = C.fmtTime(Math.max(0, C.WIN_T - g.t)); hudQ.olum.textContent = g.kills;
-  hudQ.xp.style.width = (g.xp / g.need * 100).toFixed(1) + '%';
+  const g = game; put(hudQ.sv, 'html', 'SV ' + g.level + '<small>' + Math.round(g.scrap) + ' hurda</small>'); put(hudQ.saat, 'text', C.fmtTime(Math.max(0, C.WIN_T - g.t))); put(hudQ.olum, 'text', '' + g.kills);
+  put(hudQ.xp, 'width', (g.xp / g.need * 100).toFixed(0) + '%');
   let danger = 0;
-  g.cars.forEach((c, p) => { const q = hudQ.oy[p]; q.cub.style.width = (c.hp / c.maxHp * 100).toFixed(1) + '%'; q.cub.style.background = c.hp / c.maxHp < 0.3 ? 'linear-gradient(90deg,#ff3a2a,#ff8a5a)' : '';
-    q.isi.style.width = (c.heat * 100).toFixed(0) + '%'; const hot = c.heat > 0.6;
-    q.ety.textContent = !c.alive ? 'düştü' : c.burstT > 0 ? 'LASTİK PATLAK — tutuş düşük' : hot ? 'LASTİK ISINDI — izden çık!' : c.heat > 0.05 ? 'lastik ısınıyor' : 'lastik soğuk'; q.ety.className = 'ety' + (hot || c.burstT > 0 ? ' sicak' : '');
+  g.cars.forEach((c, p) => { const q = hudQ.oy[p]; put(q.cub, 'width', (c.hp / c.maxHp * 100).toFixed(0) + '%'); put(q.cub, 'background', c.hp / c.maxHp < 0.3 ? 'linear-gradient(90deg,#ff3a2a,#ff8a5a)' : '');
+    put(q.isi, 'width', (c.heat * 100).toFixed(0) + '%'); const hot = c.heat > 0.6;
+    put(q.ety, 'text', !c.alive ? 'düştü' : c.burstT > 0 ? 'LASTİK PATLAK — tutuş düşük' : hot ? 'LASTİK ISINDI — izden çık!' : c.heat > 0.05 ? 'lastik ısınıyor' : 'lastik soğuk'); put(q.ety, 'cls', 'ety' + (hot || c.burstT > 0 ? ' sicak' : ''));
     if (c.alive) danger = Math.max(danger, c.hp / c.maxHp < 0.3 ? 1 : 0, hot ? 0.6 : 0);
     // ekran dışındaki araç için kenar oku (iki kişi)
     const ok = $('ok' + p); v3.set(c.x, 0, c.z).project(cam); const off = Math.abs(v3.x) > 0.95 || Math.abs(v3.y) > 0.92;
-    ok.style.display = players > 1 && off && c.alive ? 'block' : 'none'; if (off) { const x = C.clamp(v3.x, -0.93, 0.93), y = C.clamp(v3.y, -0.88, 0.88); ok.style.left = ((x + 1) / 2 * innerWidth - 9) + 'px'; ok.style.top = ((1 - y) / 2 * innerHeight - 8) + 'px'; ok.style.transform = 'rotate(' + (Math.atan2(v3.x, v3.y)) + 'rad)'; ok.style.borderBottomColor = '#' + PAL.arac[c.spec === C.CARS[0] ? 0 : c.spec === C.CARS[1] ? 1 : 2].toString(16).padStart(6, '0'); } });
-  $('acil').style.boxShadow = 'inset 0 0 ' + (90 + Math.sin(performance.now() / 150) * 20) + 'px rgba(255,40,40,' + (danger * 0.45).toFixed(2) + ')';
+    put(ok, 'display', players > 1 && off && c.alive ? 'block' : 'none'); if (off) { const x = C.clamp(v3.x, -0.93, 0.93), y = C.clamp(v3.y, -0.88, 0.88); ok.style.left = ((x + 1) / 2 * innerWidth - 9) + 'px'; ok.style.top = ((1 - y) / 2 * innerHeight - 8) + 'px'; ok.style.transform = 'rotate(' + (Math.atan2(v3.x, v3.y)) + 'rad)'; ok.style.borderBottomColor = '#' + PAL.arac[c.spec === C.CARS[0] ? 0 : c.spec === C.CARS[1] ? 1 : 2].toString(16).padStart(6, '0'); } });
+  put(hudQ.acil, 'opacity', danger ? (danger * (0.75 + 0.25 * Math.sin(performance.now() / 150))).toFixed(2) : '0');
 }
 let fpsN = 0, fpsT = performance.now(), fps = 60, fpsMin = 999, menuA = 0, msS = 0, msV = 0, msR = 0, lowN = 0;
 function frame(now) {
@@ -904,7 +914,9 @@ function frame(now) {
   const dtr = Math.min(0.1, (now - last) / 1000); last = now; fpsN++;
   if (now - fpsT > 1000) { fps = Math.round(fpsN * 1000 / (now - fpsT));
     // zayıf cihaz: üst üste 3 sn 45'in altında kalırsa çözünürlüğü kademeli düşür
-    if (state === 'play' && !window.__sabitPR) { lowN = fps < 45 ? lowN + 1 : 0; if (lowN >= 3 && renderer.getPixelRatio() > 0.6) { renderer.setPixelRatio(Math.max(0.6, renderer.getPixelRatio() - 0.2)); resize(); lowN = 0; } } if (state === 'play' && performance.now() > 4000) fpsMin = Math.min(fpsMin, fps); fpsN = 0; fpsT = now; }
+    if (state === 'play' && !window.__sabitPR) { lowN = fps < 45 ? lowN + 1 : 0; if (lowN >= 3 && renderer.getPixelRatio() > 0.6) { renderer.setPixelRatio(Math.max(0.6, renderer.getPixelRatio() - 0.2)); resize(); lowN = 0; }
+      // çözünürlük en altta ve hâlâ yavaşsa: iz parıltısı, tam ekran katmanlar kapanır, parçacık yarıya iner
+      else if (lowN >= 3 && !lowQ) { lowQ = true; glowMesh.visible = false; $('gren').style.display = $('vin').style.display = 'none'; lowN = 0; } } if (state === 'play' && performance.now() > 4000) fpsMin = Math.min(fpsMin, fps); fpsN = 0; fpsT = now; }
   popT -= dtr; musicTick(); const tA = performance.now();
   if (state === 'play' && game) {
     acc += dtr; let n = 0;
@@ -953,14 +965,15 @@ function refreshMenu() {
   const row = (id, key) => { const el = $(id); el.innerHTML = ''; C.CARS.forEach((c, i) => { const ok = unlocked(i), b = document.createElement('button'); b.className = 'sec' + (save[key] === i ? ' on' : '') + (ok ? '' : ' kilit');
       b.innerHTML = `<b>${c.ad}</b><small class="tn">${ok ? c.tanim : 'Kilitli: toplam ' + c.acil + ' hurda'}</small><small>Gövde ${c.hp} · ${Math.round(c.vtop * 3.6)} km/sa</small>` + (ok ? '' : `<div class="bar"><i style="width:${Math.min(100, save.hurda / c.acil * 100)}%"></i></div>`);
       b.onclick = () => { if (!ok) return; save[key] = i; persist(); refreshMenu(); }; el.appendChild(b); }); };
-  if (!unlocked(save.arac)) save.arac = 0; if (!unlocked(save.arac2)) save.arac2 = 0;
+  if (save.sabah > 0 && !save.kadAcik) save.kadAcik = 1; if (!unlocked(save.arac)) save.arac = 0; if (!unlocked(save.arac2)) save.arac2 = 0;
   row('araclar', 'arac'); row('araclar2', 'arac2'); $('arac2Kutu').style.display = save.kip === 1 ? 'block' : 'none'; $('aracBas').textContent = save.kip === 1 ? '1. OYUNCUNUN ARACI' : 'ARAÇ'; $('menu').firstElementChild.classList.toggle('iki', save.kip === 1);
   const at = $('atolye'); at.innerHTML = ''; $('atBas').textContent = 'ATÖLYE — cüzdan ' + save.cuzdan + ' hurda';
   C.ATOLYE.forEach(a => { const lv = save.at[a.id] || 0, full = lv >= a.max, cost = C.atolyeCost(lv), can = !full && save.cuzdan >= cost, b = document.createElement('button');
     b.className = 'sec' + (can ? '' : ' kilit'); b.innerHTML = `<b>${a.ad}</b><small>${a.tanim} · ${lv}/${a.max}</small><small>${full ? 'tamam' : cost + ' hurda'}</small><div class="bar"><i style="width:${lv / a.max * 100}%"></i></div>`;
     b.onclick = () => { if (!can) return; save.cuzdan -= cost; save.at[a.id] = lv + 1; persist(); tone(880, 0.1, 'square', 0.1); refreshMenu(); }; at.appendChild(b); });
+  $('kadBtn').style.display = save.kadAcik ? '' : 'none'; $('kadBtn').textContent = 'Kademe: ' + (save.kad ? save.kad + ' (sürü +%' + Math.round((C.kademeHp(save.kad) - 1) * 100) + ')' : 'normal');
   $('sesBtn').textContent = 'Ses: ' + (save.ses ? 'açık' : 'kapalı'); $('muzBtn').textContent = 'Müzik: ' + (save.muzik ? 'açık' : 'kapalı');
-  $('rekor').textContent = save.oyun ? `En uzun: ${C.fmtTime(save.enUzun)} · En çok yakılan: ${save.enCok} · Şafak: ${save.sabah} · Hurda: ${save.hurda}` : '';
+  $('rekor').textContent = save.oyun ? `En uzun: ${C.fmtTime(save.enUzun)} · En çok yakılan: ${save.enCok} · Şafak: ${save.sabah}${save.enKad > 0 ? ' (en yüksek kademe ' + save.enKad + ')' : ''} · Hurda: ${save.hurda}` : '';
   $('tuslar').innerHTML = save.kip === 1 ? '1. oyuncu: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> + <kbd>Boşluk</kbd> kay · 2. oyuncu: oklar + <kbd>Sağ Shift</kbd> kay · Yükseltme: <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> · <kbd>Esc</kbd> duraklat'
     : '<kbd>W</kbd>/<kbd>↑</kbd> gaz · <kbd>S</kbd>/<kbd>↓</kbd> fren, geri · <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> dön · <kbd>Boşluk</kbd> kay (kor izi) · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> yükseltme · <kbd>Esc</kbd> duraklat · <kbd>M</kbd> müzik · Oyun kolu da olur.';
   fitScreens();
@@ -970,6 +983,7 @@ function fitScreens() {
   for (const k of document.querySelectorAll('.ekran.on > .kutu, #secim.on > div')) { k.style.transform = ''; const s = Math.min(1, (innerHeight - 12) / k.offsetHeight, (innerWidth - 12) / k.offsetWidth); if (s < 1) k.style.transform = 'scale(' + s.toFixed(3) + ')'; }
 }
 $('basla').onclick = () => { audioInit(); startGame(); };
+$('kadBtn').onclick = () => { save.kad = (save.kad + 1) % (save.kadAcik + 1); persist(); tone(660 + save.kad * 80, 0.08, 'square', 0.08); refreshMenu(); };
 $('sesBtn').onclick = () => { save.ses = !save.ses; applyAudio(); refreshMenu(); };
 $('muzBtn').onclick = () => { save.muzik = !save.muzik; audioInit(); applyAudio(); refreshMenu(); };
 $('devam').onclick = () => pause(false); $('yeniden').onclick = () => startGame(); $('menuye').onclick = () => toMenu();

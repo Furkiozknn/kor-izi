@@ -33,11 +33,13 @@ Tek `index.html`, three.js 0.160 (CDN). Üstten görünümlü araçla hayatta ka
 - Çekirdekte s > 0 sağa döndürür. Klavye ve oyun kolunda sol = negatif; gerçek A tuşuyla sola dönüş doğrulandı.
 
 ## Sürüm önerisi
-**v0.1.0**. README satırı: "v0.1.0: ilk sürüm — kor izi kuralı, 4 düşman ve Dev patronu, 10 yükseltme, atölye, 3 araç, aynı klavyede iki kişi."
+**v0.2.0**. README satırı: "v0.2.0: şafaktan sonra açılan 5 kor kademesi; kalabalık sürüde daha az takılma, zayıf cihazda otomatik düşük kalite."
+
+Önceki: v0.1.0 — ilk sürüm; v0.1.1 — iki kişi menüsü küçük pencereye sığıyor.
 
 ## Bilinen eksikler
 - Tek arena.
-- Atölye ~45. dakikada doluyor, sonrası için hedef yok.
+- Atölye ~45. dakikada doluyor; ardından 5 kor kademesi 40–80 dk hedef veriyor (benzetim). 5. kademeden sonra yeni hedef yok.
 - Taret kipi yok.
 - Tuş atama yok.
 - Ses kulakla denenmedi.
@@ -48,3 +50,27 @@ Tek `index.html`, three.js 0.160 (CDN). Üstten görünümlü araçla hayatta ka
 
 ## Yedek
 `_yedek\drift-kacis_20261219-000424_ilk-surum.zip`
+
+## Kor kademesi ve kare hızı (19.12.2026)
+- **Kor kademesi:** şafak görülünce bir sonraki kademe açılır (en çok 5). Her kademede sürü canı +%20, doğma hızı +%10, hurda +%25; şafak ödülü de artar.
+  - Menüde "Kademe" düğmesi yalnız şafak görülünce çıkar ve açık kademeler arasında döner.
+  - Sonuç ekranında kademe satırı var; yeni kademe açılınca ayrıca yazılır. Kayıtta `kadAcik`, `kad`, `enKad`.
+  - Eski kayıtta şafak görülmüşse 1. kademe açık gelir.
+- **Profil benzetimi** (kademe ilerlemesiyle):
+  - hırslı 152 dk'da kademe 5; açılışlar 16/30/38/53/87. dk.
+  - yoğun 158 dk'da kademe 5; açılışlar 30/57/65/90/122. dk.
+  - yayıncı 120 dk'da kademe 5; açılışlar 26/34/54/75/83. dk.
+  - Diğer profillerin kademe 0'daki sonuçları değişmedi.
+- **Çekirdek testi 9:** kademe canı, doğma hızı ve üst sınır doğru. Tam atölyeli bot: k1'de 7:22'de düştü, k3'te 3:20, k5'te 4:46 (tek tohum, bot zayıf sürücü).
+- **Kare hızı işleri:**
+  - Tehlike kenarı artık her karede yeniden boyanan `inset box-shadow` değil, yalnız saydamlığı değişen bir katman.
+  - Tam ekran gren katmanındaki `mix-blend-mode: overlay` kaldırıldı.
+  - Arayüz yazımları yalnız değer değişince yapılıyor.
+  - Düşük kalite basamağı: çözünürlük 0,6'ya inip kare hızı 3 sn daha 45'in altında kalırsa iz parıltı geçişi ve tam ekran katmanlar kapanıyor, parçacıklar yarıya iniyor.
+- **Ölçüm [başsız Edge, 1280x720, sabit çözünürlük, tam atölye, oyun saati 330 sn'den başlatıldı]:**
+  - Eski sürüm: 296–481 düşmanda 57 kare/sn; görünüm hazırlığı 0,55–0,73 ms/kare.
+  - Yeni sürüm: 328–510 düşmanda 56–57 kare/sn; görünüm hazırlığı 0,36–0,48 ms/kare.
+  - Ana oturumun Chrome'da ölçtüğü 21–30 kare/sn bu makinede başsız tarayıcıda oluşmadı (dikey eşzamanla 57'de kilitli). Gerçek Chrome penceresinde ve Intel UHD'de yeniden ölçülmedi.
+
+- **Tarayıcı denemesi [başsız Edge]:** kademe düğmesi şafak sonrası görünüyor ve tıklayınca "Kademe: 1 (sürü +%20)" oluyor. Oyun kademe 1 ile başladı. İki kişi menüsü 960x540 ve 640x360'ta kademe düğmesiyle birlikte sığıyor. CPU 12 kat yavaşlatılınca çözünürlük 0,6'ya indi ve düşük kalite basamağı açıldı. Konsol hatası 0.
+- Yedek: `_yedek\drift-kacis_20261219-030527_kademe-karehizi.zip`.

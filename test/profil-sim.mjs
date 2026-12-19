@@ -31,12 +31,12 @@ function human(P, rnd) {
 }
 function playProfile(name) {
   const P = PROFILES[name], rnd = C.mulberry32(name.length * 977 + 13);
-  const minutes = +process.argv[3] || P.dk; let played = 0, hurda = 0, cuzdan = 0, run = 0; const at = { govde: 0, kor: 0, motor: 0, miknatis: 0 }; const out = [], unlock = {}; let firstWin = null, best = 0;
+  const minutes = +process.argv[3] || P.dk; let played = 0, hurda = 0, cuzdan = 0, run = 0; const at = { govde: 0, kor: 0, motor: 0, miknatis: 0 }; const out = [], unlock = {}, kadT = {}; let firstWin = null, best = 0, kad = 0;
   while (played < minutes * 60) {
     run++;
     const owned = C.CARS.map((c, i) => i).filter(i => hurda >= C.CARS[i].acil);
     const ci = P.rastgeleArac ? owned[Math.floor(rnd() * owned.length)] : owned.includes(2) ? 2 : (rnd() < 0.5 ? owned[owned.length - 1] : 0);
-    const g = new C.Game({ cars: [ci], seed: 1000 + run * 31 + name.length, atolye: at }), drive = human(P, rnd), by = { iz: 0, ezme: 0 };
+    const g = new C.Game({ cars: [ci], seed: 1000 + run * 31 + name.length, atolye: at, kademe: kad }), drive = human(P, rnd), by = { iz: 0, ezme: 0 };
     let burst = 0;
     while (!g.over) {
       g.step([drive(g, g.cars[0])]);
@@ -47,10 +47,11 @@ function playProfile(name) {
     // atölye: akıllı profil gövde ve koru önce, diğerleri en ucuzu alır
     for (;;) { const opts = C.ATOLYE.filter(a => at[a.id] < a.max && C.atolyeCost(at[a.id]) <= cuzdan); if (!opts.length) break; const pickA = rnd() < P.akil ? opts.sort((a, b) => ['govde', 'kor', 'motor', 'miknatis'].indexOf(a.id) - ['govde', 'kor', 'motor', 'miknatis'].indexOf(b.id) + (at[a.id] - at[b.id]) * 2)[0] : opts.sort((a, b) => C.atolyeCost(at[a.id]) - C.atolyeCost(at[b.id]))[0]; cuzdan -= C.atolyeCost(at[pickA.id]); at[pickA.id]++; } best = Math.max(best, g.t);
     if (g.won && firstWin == null) firstWin = played / 60;
+    const kNow = kad; if (g.won && kad === g.kad && kad < C.KADEME_MAX) { kad++; kadT[kad] = (played / 60).toFixed(1); }
     C.CARS.forEach((c, i) => { if (i && unlock[c.ad] == null && hurda >= c.acil) unlock[c.ad] = (played / 60).toFixed(1); });
-    out.push(`  koşu ${run} (${C.CARS[ci].ad}): ${C.fmtTime(g.t)} ${g.won ? 'ŞAFAK' : 'düştü'}, yakılan ${g.kills} (kor ${by.iz}, ezme ${by.ezme}), seviye ${g.level}, patlak ${burst}, +${earned} hurda → ${hurda}, atölye ${Object.values(at).join('/')}`);
+    out.push(`  koşu ${run} (${C.CARS[ci].ad}, k${kNow}): ${C.fmtTime(g.t)} ${g.won ? 'ŞAFAK' : 'düştü'}, yakılan ${g.kills} (kor ${by.iz}, ezme ${by.ezme}), seviye ${g.level}, patlak ${burst}, +${earned} hurda → ${hurda}, atölye ${Object.values(at).join('/')}`);
   }
-  const head = `${name}: ${run} koşu, ${(played / 60).toFixed(1)} dk; en uzun ${C.fmtTime(best)}; ilk şafak ${firstWin == null ? 'yok' : firstWin.toFixed(1) + '. dk'}; araç açılışı ${Object.entries(unlock).map(([k, v]) => k + ' ' + v + '. dk').join(', ') || 'yok'}`;
+  const head = `${name}: ${run} koşu, ${(played / 60).toFixed(1)} dk; en uzun ${C.fmtTime(best)}; ilk şafak ${firstWin == null ? 'yok' : firstWin.toFixed(1) + '. dk'}; araç açılışı ${Object.entries(unlock).map(([k, v]) => k + ' ' + v + '. dk').join(', ') || 'yok'}; kademe ${kad} (açılış ${Object.entries(kadT).map(([k, v]) => k + ':' + v).join(' ') || 'yok'})`;
   return head + '\n' + out.join('\n');
 }
 const names = process.argv[2] ? [process.argv[2]] : Object.keys(PROFILES);

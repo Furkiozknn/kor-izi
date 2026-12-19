@@ -90,5 +90,16 @@ const run = (g, sec, inpFn, pick) => { const by = { iz: 0, ezme: 0 }; for (let i
   const g = new C.Game({ cars: [0], seed: 13 }); g.choice = g.offer(); ok(g.choice.length === 3 && new Set(g.choice).size === 3, 'yükseltme önerisi bozuk');
   const id = g.choice[0]; g.choose(0); ok(id === 'tamir' || g.up[id] === 1, 'seçim uygulanmadı');
 }
+// 9) Kor kademesi: sürü canı ve hızı artar, hurda artar; tam atölyeli bot kademelerde nereye kadar dayanıyor
+{
+  const g0 = new C.Game({ cars: [0], seed: 14 }), g3 = new C.Game({ cars: [0], seed: 14, kademe: 3 }), g9 = new C.Game({ cars: [0], seed: 14, kademe: 9 });
+  ok(g9.kad === C.KADEME_MAX, 'kademe üst sınırı yok');
+  const i0 = g0.spawn(0, 50, 50), i3 = g3.spawn(0, 50, 50);
+  ok(Math.abs(g3.f.hp[i3] / g0.f.hp[i0] - C.kademeHp(3)) < 1e-6, 'kademe canı uygulanmadı');
+  ok(g3.spawnRate() > g0.spawnRate() * 1.25, 'kademe doğma hızı uygulanmadı');
+  const res = [];
+  for (const k of [1, 3, 5]) { const f = new C.Game({ cars: [0], seed: 11, kademe: k, atolye: { govde: 5, kor: 5, motor: 5, miknatis: 5 } }); run(f, C.WIN_T + 2, (gg, c) => C.botInput(gg, c, { drift: 0.6 })); res.push(`k${k} ${f.won ? 'ŞAFAK' : C.fmtTime(f.t)} hurda ${Math.round(f.scrap)}`); }
+  console.log('tam atölyeli bot, kademeler: ' + res.join(' · '));
+}
 console.log(`${fails === 0 ? 'TÜM TESTLER GEÇTİ' : fails + ' HATA'}  (${((Date.now() - t0) / 1000).toFixed(1)} sn)`);
 process.exitCode = fails ? 1 : 0;

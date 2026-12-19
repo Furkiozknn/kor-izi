@@ -82,7 +82,7 @@ Sonuç [yargı]: Atölye yaklaşık 45 dakikalık bir yol çiziyor. Satın alın
 
 ## 5. Bilinen eksikler
 - Tek arena; 4 düşman türü, 2 patron.
-- Atölye dolunca uzun hedef yok.
+- Atölye dolunca 5 kor kademesi var (benzetimde 40–80 dk); 5. kademeden sonra hedef yok.
 - Taret / ikinci koltuk kipi yok.
 - Patlak riskinin gerçek oyuncuda ne sıklıkla yaşandığı bilinmiyor.
 
@@ -92,3 +92,9 @@ Sonuç [yargı]: Atölye yaklaşık 45 dakikalık bir yol çiziyor. Satın alın
 - Oyun kolu, dokunmatik.
 - Intel UHD'de kare hızı.
 - Rakip oyunları oynamak.
+
+## Kademe ve kare hızı sonrası not (19.12.2026)
+- Güçlü profiller (hırslı, yoğun, yayıncı) atölye dolduktan sonra 40–80 dk daha hedef buluyor; 120–158 dk'da kademe 5'e ulaşıyorlar [ölçüm, model].
+- Bölüm 2'deki "İlerleme" puanı 6'dan 7'ye [yargı]; genel puan 6,3 → 6,4 [yargı].
+- Kare hızı: başsız ölçümde görünüm maliyeti %35 azaldı; gerçek Chrome'daki düşüş burada yeniden üretilemedi. Zayıf cihaz için düşük kalite basamağı eklendi.
+
