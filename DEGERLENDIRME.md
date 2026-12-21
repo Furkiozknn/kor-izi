@@ -98,3 +98,6 @@ Sonuç [yargı]: Atölye yaklaşık 45 dakikalık bir yol çiziyor. Satın alın
 - Bölüm 2'deki "İlerleme" puanı 6'dan 7'ye [yargı]; genel puan 6,3 → 6,4 [yargı].
 - Kare hızı: başsız ölçümde görünüm maliyeti %35 azaldı; gerçek Chrome'daki düşüş burada yeniden üretilemedi. Zayıf cihaz için düşük kalite basamağı eklendi.
 
+## Külyutan sonrası (19.12.2026)
+- Bölüm 2'deki "İçerik" puanı 4 → 5 [yargı]: 5. düşman ve ilk kez iz dışında bir cevap (ezme) isteyen tehdit; tek arena ve 2 patron hâlâ zayıf. Genel puan 6,4 → 6,5 [yargı].
+- Profil sonuçları DURUM.md "Yeni düşman: Külyutan" bölümünde.

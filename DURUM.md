@@ -33,9 +33,9 @@ Tek `index.html`, three.js 0.160 (CDN). Üstten görünümlü araçla hayatta ka
 - Çekirdekte s > 0 sağa döndürür. Klavye ve oyun kolunda sol = negatif; gerçek A tuşuyla sola dönüş doğrulandı.
 
 ## Sürüm önerisi
-**v0.2.0**. README satırı: "v0.2.0: şafaktan sonra açılan 5 kor kademesi; kalabalık sürüde daha az takılma, zayıf cihazda otomatik düşük kalite."
+**v0.3.0**. README satırı: "v0.3.0: yeni düşman Külyutan — kora dayanıklı, izini söndürür; ancak ezilerek ölür."
 
-Önceki: v0.1.0 — ilk sürüm; v0.1.1 — iki kişi menüsü küçük pencereye sığıyor.
+Önceki: v0.1.0 — ilk sürüm; v0.1.1 — iki kişi menüsü küçük pencereye sığıyor; v0.2.0 — 5 kor kademesi, kalabalıkta daha az takılma, zayıf cihazda otomatik düşük kalite.
 
 ## Bilinen eksikler
 - Tek arena.
@@ -74,3 +74,14 @@ Tek `index.html`, three.js 0.160 (CDN). Üstten görünümlü araçla hayatta ka
 
 - **Tarayıcı denemesi [başsız Edge]:** kademe düğmesi şafak sonrası görünüyor ve tıklayınca "Kademe: 1 (sürü +%20)" oluyor. Oyun kademe 1 ile başladı. İki kişi menüsü 960x540 ve 640x360'ta kademe düğmesiyle birlikte sığıyor. CPU 12 kat yavaşlatılınca çözünürlük 0,6'ya indi ve düşük kalite basamağı açıldı. Konsol hatası 0.
 - Yedek: `_yedek\drift-kacis_20261219-030527_kademe-karehizi.zip`.
+
+## Yeni düşman: Külyutan (19.12.2026)
+- Neden: REKABET'te içerik çeşitliliği en zayıf kalemdi; tüm düşmanlar aynı cevaba (iz çiz, yak) bağlıydı. Külyutan oyuncuyu ezmeye zorlar.
+- Kural: 240. sn'den sonra çıkar, payı en çok %2 (400. sn'de ~%1). Kora dayanıklı; değdiği kor izini söndürür. 20 parça söndürünce ya da 45 sn sonra kendiliğinden çöker. Can 18, pençe 4, ezme hızı eşiği 7 (Balyoz gibi ağır çarpmaz, arabayı yavaşlatmaz). İlk görüşte uyarı: "KÜLYUTAN: kora dayanıklı, izini söndürür — EZ!".
+- Görünüm: kül rengi zırh, mavi gözler, 1,45 kat boy, yürürken kül tozu. Söndürülen iz anında kararır.
+- Denge (12 tohum, tam atölyeli bot, Külyutan'lı / Külyutan'sız): ortalama 5:41 / 6:07, şafak 2/12 / 3/12. İlk sürümü (can 26, pay %4, sınırsız söndürme) 0/12 şafakla çok sertti, yumuşatıldı.
+- Profil benzetimi (ilk şafak dakikası, önce → sonra; rastgelelik yüksek): sıradan 45 → 47, hırslı 16,2 → 34,2, yoğun 29,6 → 21,0, yayıncı 26,3 → 38,9, keşifçi yok → 29,9; acemi, hikâye, telefon şafaksız (önceden de).
+- Test: `node test/core.test.mjs` geçti (test 10: kora bağışıklık, uyarı olayı, söndürme, ezilme, 240. sn öncesi yok). "Tam atölye daha uzun dayanır" sınaması tek tohumdan 3 tohum ortalamasına çevrildi (4:01 → 6:22); tek tohum gürültüye çok duyarlıydı.
+- Tarayıcı (başsız Edge, 1280x720): 8 Külyutan izi söndürdü (20 parça), 56 kare/sn, konsol hatası 0. Ekran görüntüsünde zırhlı siluet diğerlerinden ayrışıyor.
+- Test edilemeyen: gerçek oyuncunun Külyutan'ı ezmeyi ne kadar çabuk öğrendiği; benzetim botu onu özellikle hedeflemiyor, yalnız yakındaysa yöneliyor.
+- Yedek: `_yedek\drift-kacis_20261219-042640_kulyutan.zip`.

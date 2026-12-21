@@ -1,7 +1,7 @@
-hikâye: 6 koşu, 22.4 dk; en uzun 6:19; ilk şafak yok; araç açılışı Çakal 14.1. dk, Balyoz 22.4. dk
-  koşu 1 (Kum Tilkisi): 2:40 düştü, yakılan 728 (kor 618, ezme 110), seviye 7, patlak 1, +224 hurda → 224, atölye 1/1/0/0
-  koşu 2 (Kum Tilkisi): 2:59 düştü, yakılan 377 (kor 325, ezme 52), seviye 5, patlak 0, +138 hurda → 362, atölye 1/1/1/0
-  koşu 3 (Kum Tilkisi): 2:18 düştü, yakılan 431 (kor 360, ezme 71), seviye 5, patlak 0, +118 hurda → 480, atölye 1/1/1/1
-  koşu 4 (Kum Tilkisi): 6:06 düştü, yakılan 2287 (kor 2023, ezme 264), seviye 14, patlak 0, +1212 hurda → 1692, atölye 3/2/2/1
-  koşu 5 (Kum Tilkisi): 1:58 düştü, yakılan 173 (kor 153, ezme 20), seviye 3, patlak 0, +43 hurda → 1735, atölye 3/2/2/1
-  koşu 6 (Kum Tilkisi): 6:19 düştü, yakılan 2267 (kor 2056, ezme 211), seviye 15, patlak 0, +1493 hurda → 3228, atölye 4/3/2/2
+hikâye: 6 koşu, 22.8 dk; en uzun 5:33; ilk şafak yok; araç açılışı Çakal 13.5. dk, Balyoz 22.8. dk; kademe 0 (açılış yok)
+  koşu 1 (Kum Tilkisi, k0): 2:40 düştü, yakılan 728 (kor 618, ezme 110), seviye 7, patlak 1, +224 hurda → 224, atölye 1/1/0/0
+  koşu 2 (Kum Tilkisi, k0): 2:59 düştü, yakılan 377 (kor 325, ezme 52), seviye 5, patlak 0, +138 hurda → 362, atölye 1/1/1/0
+  koşu 3 (Kum Tilkisi, k0): 2:18 düştü, yakılan 431 (kor 360, ezme 71), seviye 5, patlak 0, +118 hurda → 480, atölye 1/1/1/1
+  koşu 4 (Kum Tilkisi, k0): 5:33 düştü, yakılan 1950 (kor 1615, ezme 335), seviye 16, patlak 0, +1733 hurda → 2213, atölye 3/2/2/2
+  koşu 5 (Kum Tilkisi, k0): 4:26 düştü, yakılan 1742 (kor 1559, ezme 183), seviye 8, patlak 0, +414 hurda → 2627, atölye 3/3/2/2
+  koşu 6 (Kum Tilkisi, k0): 4:47 düştü, yakılan 1221 (kor 990, ezme 231), seviye 12, patlak 0, +960 hurda → 3587, atölye 4/3/3/2

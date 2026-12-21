@@ -135,6 +135,7 @@
 'use strict';
 const DT = 1 / 60, SUB = 2, G = 9.81, ARENA = 300, WIN_T = 480;
 // kor kademesi: şafak görülünce bir sonraki açılır; sürü daha dayanıklı ve kalabalık, hurda daha bol
+const KUL_DOY = 20, KUL_OMUR = 45; // ... ya da 45 sn sonra kendiliğinden küle döner // külyutan bu kadar kor parçası söndürünce doyar ve çöker
 const KADEME_MAX = 5, kademeHp = k => 1 + 0.2 * k, kademeRate = k => 1 + 0.1 * k, kademeScrap = k => 1 + 0.25 * k;
 function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -151,6 +152,8 @@ const FOES = [
   { id: 'kosucu', ad: 'Koşucu', hp: 8, v: 7.2, r: 0.5, dmg: 4, xp: 2, ram: 6 },
   { id: 'iri', ad: 'İri', hp: 70, v: 2.7, r: 1.0, dmg: 10, xp: 6, ram: 15 },
   { id: 'dev', ad: 'Dev', hp: 900, v: 3.2, r: 2.2, dmg: 25, xp: 60, ram: 26 },
+  // külyutan: kora dayanıklı, sıcak izi kovalar ve üstünden geçtiği izi söndürür; yalnız ezilerek ölür
+  { id: 'kulyutan', ad: 'Külyutan', hp: 18, v: 3.0, r: 0.8, dmg: 4, xp: 8, ram: 7, ates: true },
 ];
 // yükseltmeler (seviye atlayınca 3'ten biri)
 const UPS = [
@@ -250,7 +253,7 @@ function Game(opts) {
   this.TN = 1800; this.tr = { x1: new Float32Array(this.TN), z1: new Float32Array(this.TN), x2: new Float32Array(this.TN), z2: new Float32Array(this.TN), t0: new Float32Array(this.TN), w: new Float32Array(this.TN), own: new Int8Array(this.TN).fill(-1) };
   this.tHead = 0;
   // düşmanlar
-  const NF = 520; this.NF = NF; this.f = { x: new Float32Array(NF), z: new Float32Array(NF), vx: new Float32Array(NF), vz: new Float32Array(NF), hp: new Float32Array(NF), type: new Int8Array(NF), alive: new Uint8Array(NF), tx: new Float32Array(NF), tz: new Float32Array(NF), think: new Float32Array(NF), burn: new Float32Array(NF), hitT: new Float32Array(NF) };
+  const NF = 520; this.NF = NF; this.f = { eat: new Uint16Array(NF), age: new Float32Array(NF), x: new Float32Array(NF), z: new Float32Array(NF), vx: new Float32Array(NF), vz: new Float32Array(NF), hp: new Float32Array(NF), type: new Int8Array(NF), alive: new Uint8Array(NF), tx: new Float32Array(NF), tz: new Float32Array(NF), think: new Float32Array(NF), burn: new Float32Array(NF), hitT: new Float32Array(NF) };
   this.nAlive = 0; this.spawnAcc = 0; this.bosses = [180, 360]; this.gems = [];
   this.grid = new Int32Array(GW * GW).fill(-1); this.next = new Int32Array(NF);
 }
@@ -270,7 +273,8 @@ Game.prototype.applyUps = function () {
 };
 Game.prototype.spawn = function (type, x, z) {
   const f = this.f; for (let i = 0; i < this.NF; i++) if (!f.alive[i]) {
-    f.alive[i] = 1; f.type[i] = type; f.x[i] = x; f.z[i] = z; f.vx[i] = f.vz[i] = 0; f.hp[i] = FOES[type].hp * (1 + this.t / 170) * kademeHp(this.kad); f.think[i] = this.rng() * 0.5; f.tx[i] = x; f.tz[i] = z; f.burn[i] = 0; f.hitT[i] = 0; this.nAlive++; return i; }
+    if (type === 4 && !this.kulSeen) { this.kulSeen = true; this.ev({ t: 'kulyutan' }); }
+    f.alive[i] = 1; f.type[i] = type; f.x[i] = x; f.z[i] = z; f.vx[i] = f.vz[i] = 0; f.hp[i] = FOES[type].hp * (1 + this.t / 170) * kademeHp(this.kad); f.think[i] = this.rng() * 0.5; f.tx[i] = x; f.tz[i] = z; f.burn[i] = 0; f.eat[i] = 0; f.age[i] = 0; f.hitT[i] = 0; this.nAlive++; return i; }
   return -1;
 };
 Game.prototype.spawnRing = function (type) {
@@ -292,6 +296,7 @@ Game.prototype.waveType = function () {
   const t = this.t, r = this.rng();
   if (t > 50 && r < Math.min(0.45, (t - 50) / 300)) return 1;
   if (t > 120 && this.rng() < Math.min(0.2, (t - 120) / 900)) return 2;
+  if (t > 240 && this.rng() < Math.min(0.02, (t - 240) / 6000)) return 4;
   return 0;
 };
 Game.prototype.step = function (inputs) {
@@ -386,7 +391,7 @@ Game.prototype.foes = function () {
       let best = null, bd = 1e9;
       for (let ox = -2; ox <= 2; ox++) for (let oz = -2; oz <= 2; oz++) { const a = this.tcell.get((gz + oz) * GW + gx + ox); if (!a) continue; for (const k of a) { const h = this.heatAt(k); if (h < 0.25) continue; const mx = (T.x1[k] + T.x2[k]) / 2, mz = (T.z1[k] + T.z2[k]) / 2, d = Math.hypot(mx - x, mz - z) / (0.5 + h); if (d < bd) { bd = d; best = [mx, mz]; } } }
       let cd = 1e9, cc = null; for (const c of alive) { const d = Math.hypot(c.x - x, c.z - z); if (d < cd) { cd = d; cc = c; } }
-      if (best && f.type[i] !== 3 && (cd > 7 || !cc)) { f.tx[i] = best[0]; f.tz[i] = best[1]; } else if (cc) { f.tx[i] = cc.x; f.tz[i] = cc.z; }
+      if (best && f.type[i] !== 3 && (cd > 7 || !cc || f.type[i] === 4)) { f.tx[i] = best[0]; f.tz[i] = best[1]; } else if (cc) { f.tx[i] = cc.x; f.tz[i] = cc.z; }
     }
     // hareket + ayrışma
     let dx = f.tx[i] - x, dz = f.tz[i] - z, dl = Math.hypot(dx, dz) || 1; let ax = dx / dl * F.v, az = dz / dl * F.v;
@@ -397,7 +402,8 @@ Game.prototype.foes = function () {
     if (rc) for (const r of rc) { const ex = f.x[i] - r.x, ez = f.z[i] - r.z, e = Math.hypot(ex, ez), R = r.r + F.r; if (e < R) { f.x[i] = r.x + ex / (e || 1) * R; f.z[i] = r.z + ez / (e || 1) * R; } }
     // kor izi hasarı
     f.burn[i] = Math.max(0, f.burn[i] - DT);
-    if ((i + this.steps) & 1) burnScan: for (let ox = -1; ox <= 1; ox++) for (let oz = -1; oz <= 1; oz++) { const a = this.tcell.get((gz + oz) * GW + gx + ox); if (!a) continue; for (const k of a) { const h = this.heatAt(k); if (h <= 0) continue; if (segDist(f.x[i], f.z[i], T.x1[k], T.z1[k], T.x2[k], T.z2[k]) < T.w[k] * 0.5 + F.r) { f.hp[i] -= dps * (0.35 + 0.65 * h) * DT * 2; f.burn[i] = 0.4; break burnScan; } } }
+    if (F.ates) { f.age[i] += DT; if (f.age[i] > KUL_OMUR) f.hp[i] = 0; if (((i + this.steps) & 3) === 0) { const n = this.douse(f.x[i], f.z[i], gx, gz, F.r); if (n) { f.eat[i] += n; if (f.eat[i] >= KUL_DOY) f.hp[i] = 0; } } }
+    else if ((i + this.steps) & 1) burnScan: for (let ox = -1; ox <= 1; ox++) for (let oz = -1; oz <= 1; oz++) { const a = this.tcell.get((gz + oz) * GW + gx + ox); if (!a) continue; for (const k of a) { const h = this.heatAt(k); if (h <= 0) continue; if (segDist(f.x[i], f.z[i], T.x1[k], T.z1[k], T.x2[k], T.z2[k]) < T.w[k] * 0.5 + F.r) { f.hp[i] -= dps * (0.35 + 0.65 * h) * DT * 2; f.burn[i] = 0.4; break burnScan; } } }
     // araçla temas: hızlıysa ezer, yavaşsa pençe
     f.hitT[i] -= DT; let rammed = false;
     for (const c of alive) {
@@ -407,8 +413,8 @@ Game.prototype.foes = function () {
       if (sp > need && f.hitT[i] <= 0) {
         const dmg = (sp * 4 + 10) * (1 + 0.5 * this.up.tampon) * (c.spec.m / 1000);
         f.hp[i] -= dmg; f.hitT[i] = 0.25; rammed = true; f.vx[i] += ex / (e || 1) * sp * 0.8; f.vz[i] += ez / (e || 1) * sp * 0.8;
-        const slow = f.type[i] >= 2 ? 0.75 : 0.96; c.vf *= slow; c.vl *= slow;
-        if (f.type[i] >= 2) this.hitCar(c, F.dmg * 0.5, 'carpma');
+        const hv = f.type[i] === 2 || f.type[i] === 3, slow = hv ? 0.75 : 0.96; c.vf *= slow; c.vl *= slow;
+        if (hv) this.hitCar(c, F.dmg * 0.5, 'carpma');
         this.ev({ t: 'ram', car: c.idx, x: f.x[i], z: f.z[i], big: f.type[i] >= 2 });
       } else if (sp <= need) {
         f.x[i] = c.x + ex / (e || 1) * R; f.z[i] = c.z + ez / (e || 1) * R;
@@ -417,6 +423,12 @@ Game.prototype.foes = function () {
     }
     if (f.hp[i] <= 0) { f.alive[i] = 0; this.nAlive--; this.kills++; const by = rammed || f.burn[i] <= 0 ? 'ezme' : 'iz'; this.gems.push({ x: f.x[i], z: f.z[i], v: F.xp }); this.ev({ t: 'kill', x: f.x[i], z: f.z[i], type: f.type[i], by }); for (const c of alive) if (Math.hypot(c.x - f.x[i], c.z - f.z[i]) < 6) c.kills++; }
   }
+};
+Game.prototype.douse = function (x, z, gx, gz, r) {
+  const T = this.tr, L = this.trailLife(); let n = 0;
+  for (let ox = -1; ox <= 1; ox++) for (let oz = -1; oz <= 1; oz++) { const a = this.tcell.get((gz + oz) * GW + gx + ox); if (!a) continue;
+    for (const k of a) { if (n || this.heatAt(k) <= 0) continue; if (segDist(x, z, T.x1[k], T.z1[k], T.x2[k], T.z2[k]) < T.w[k] * 0.5 + r * 0.5) { T.t0[k] = this.t - L - 0.01; this.doused = (this.doused || 0) + 1; if (!this.dzq) this.dzq = []; if (this.dzq.length < 4000) this.dzq.push(k); n++; } } }
+  return n;
 };
 Game.prototype.grabSlow = function () {
   // tutunan düşman sayısıyla artan ama sınırlı sürtünme: gazla sürüden sıyrılmak hep mümkün
@@ -486,7 +498,7 @@ const PAL = {
   kum: 0x3b2d42, kum2: 0x54404f, kumIsik: 0x7a6070, kaya: 0x4a3a52, kaya2: 0x5d4a63, enkaz: 0x6b3f33,
   kor: 0xffb347, kor2: 0xff5a1f, kul: 0x2a2030, hurda: 0x6de0ff,
   ay: 0xa9b6ff, gok: 0x5d4f8f, yer: 0x2a1820, far: 0xffd9a0,
-  ten: [0xa9c08f, 0xc4ad7f, 0x95b0a0, 0x8f9d78], giysi: [0x5a5070, 0x7a4a44, 0x4a5f70, 0x5e4262], goz: [0xffe27a, 0xff6a4a, 0xffb347, 0xff3030],
+  ten: [0xa9c08f, 0xc4ad7f, 0x95b0a0, 0x8f9d78, 0x9aa0aa], giysi: [0x5a5070, 0x7a4a44, 0x4a5f70, 0x5e4262, 0x4a505a], goz: [0xffe27a, 0xff6a4a, 0xffb347, 0xff3030, 0x7fe0ff],
   arac: [0xe0743a, 0xe8cf5e, 0x5d8fd6],
 };
 // ---------- kayıt ----------
@@ -607,13 +619,14 @@ function foeGeo(t) {
   const parts = [boxG(0.34, 0.8, 0.22, 0, 0.4, 0.17, cl), boxG(0.34, 0.8, 0.22, 0, 0.4, -0.17, cl), boxG(0.42, 0.85, 0.72, lean * 0.6, 1.2, 0, cl), boxG(0.46, 0.46, 0.46, 0.08 + lean, 1.86, 0, sk),
     boxG(0.75, 0.18, 0.18, 0.45, 1.45, 0.3, sk), boxG(0.75, 0.18, 0.18, 0.45, 1.4, -0.3, sk)];
   if (t === 2) parts.push(boxG(0.6, 0.5, 1.0, 0, 1.45, 0, cl));
+  if (t === 4) parts.push(boxG(0.56, 0.9, 0.86, -0.06, 1.25, 0, 0xc4c8d0), boxG(0.5, 0.2, 0.9, 0, 1.78, 0, 0xc4c8d0)); // kül zırhı
   if (t === 3) parts.push(boxG(0.3, 0.5, 0.3, 0.05, 2.25, 0.18, 0x2a2030), boxG(0.3, 0.5, 0.3, 0.05, 2.25, -0.18, 0x2a2030), boxG(0.7, 0.7, 1.1, -0.1, 1.5, 0, 0x4a2a36));
   return merge(parts);
 }
 const eyeGeo = (() => { const a = new THREE.BoxGeometry(0.06, 0.08, 0.1); a.translate(0.32, 1.9, 0.1); const b = new THREE.BoxGeometry(0.06, 0.08, 0.1); b.translate(0.32, 1.9, -0.1); const m = new THREE.BufferGeometry(); const pa = a.toNonIndexed().attributes.position.array, pb = b.toNonIndexed().attributes.position.array, P = new Float32Array(pa.length + pb.length); P.set(pa); P.set(pb, pa.length); m.setAttribute('position', new THREE.BufferAttribute(P, 3)); return m; })();
-const FOE_SCALE = [1.2, 1.1, 2.0, 4.3];
+const FOE_SCALE = [1.2, 1.1, 2.0, 4.3, 1.45];
 const foeMesh = [], eyeMesh = [];
-for (let t = 0; t < 4; t++) {
+for (let t = 0; t < 5; t++) {
   const m = new THREE.InstancedMesh(foeGeo(t), toon(0xffffff, { vertexColors: true }), 520); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.count = 0;
   m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(520 * 3).fill(1), 3); m.instanceColor.setUsage(THREE.DynamicDrawUsage); scene.add(m); foeMesh.push(m);
   const e = new THREE.InstancedMesh(eyeGeo, new THREE.MeshBasicMaterial({ color: PAL.goz[t] }), 520); e.instanceMatrix = m.instanceMatrix; e.frustumCulled = false; e.count = 0; scene.add(e); eyeMesh.push(e);
@@ -651,6 +664,11 @@ const trailMesh = new THREE.Mesh(trG, trailMat), glowMesh = new THREE.Mesh(trG, 
 trailMesh.frustumCulled = glowMesh.frustumCulled = false; trailMesh.renderOrder = 1; glowMesh.renderOrder = 2; scene.add(trailMesh, glowMesh);
 let trHead = 0; const trEnd = new Map();
 function syncTrail(g) {
+  // külyutanın söndürdüğü parçalar: başlangıç zamanı değişti, t0 özniteliği tümüyle yüklenir
+  if (g.dzq && g.dzq.length) { for (const k of g.dzq) trT.fill(g.tr.t0[k], k * 4, k * 4 + 4); g.dzq.length = 0; syncTrail2(g); const at = trG.attributes.t0; at.clearUpdateRanges(); at.needsUpdate = true; return; }
+  syncTrail2(g);
+}
+function syncTrail2(g) {
   const T = g.tr; if (g.tHead === trHead) return;
   const from = Math.max(trHead, g.tHead - TN); let lo = 1e9, hi = -1;
   for (let k = from; k < g.tHead; k++) {
@@ -807,6 +825,7 @@ function onEvents() {
     else if (e.t === 'hurt') { if (e.why === 'kaya' || e.why === 'duvar') { shake = Math.max(shake, 0.3); if (AC) { noise(0.25, 500, 0.4); tone(70, 0.25, 'sine', 0.35, 0, 35); } const c = game.cars[e.car]; for (let k = 0; k < 10; k++) fire.emit(c.x, 0.8, c.z, (R() - 0.5) * 9, 2 + R() * 3, (R() - 0.5) * 9, 0.35, 0.3, COL.kivilcim, 1, 0); } }
     else if (e.t === 'burst') { runStats.patlak++; shake = Math.max(shake, 0.5); note((players > 1 ? (e.car + 1) + '. OYUNCU: ' : '') + 'LASTİK PATLADI!', '#ff5a4a', 2); if (AC) { noise(0.35, 1800, 0.5, 'bandpass'); tone(60, 0.3, 'sine', 0.4, 0, 30); } const c = game.cars[e.car]; for (let k = 0; k < 24; k++) dust.emit(c.x, 0.6, c.z, (R() - 0.5) * 6, 1 + R() * 2, (R() - 0.5) * 6, 1.4, 1.6, COL.kul, 0.7, 1.6); }
     else if (e.t === 'wreck') { shake = 1; note((players > 1 ? (e.car + 1) + '. OYUNCU ' : 'ARAÇ ') + 'DÜŞTÜ', '#ff5a4a', 2.5); if (AC) { noise(0.8, 400, 0.6); tone(50, 0.8, 'sawtooth', 0.3, 0, 25); } const c = game.cars[e.car]; for (let k = 0; k < 40; k++) { dust.emit(c.x, 1, c.z, (R() - 0.5) * 7, 2 + R() * 4, (R() - 0.5) * 7, 2, 2.6, COL.kul, 0.8, 1.5); fire.emit(c.x, 1, c.z, (R() - 0.5) * 8, 3 + R() * 6, (R() - 0.5) * 8, 0.9, 0.5, COL.kor2, 1, 0); } }
+    else if (e.t === 'kulyutan') { note('KÜLYUTAN: kora dayanıklı, izini söndürür — EZ!', '#7fe0ff', 3.2); if (AC) tone(130, 0.6, 'square', 0.12, 0, 90); }
     else if (e.t === 'boss') { note('DEV GELİYOR!', '#ff5a4a', 3); shake = 0.6; if (AC) { tone(55, 1.4, 'sawtooth', 0.3, 0, 45); tone(82, 1.4, 'sawtooth', 0.2, 0.1, 70); } }
     else if (e.t === 'wave') { note(e.n >= 7 ? 'SON DAKİKA — ŞAFAK YAKIN' : 'SÜRÜ GELİYOR! (' + e.n + '. saat)', '#ffb347', 2.2); if (AC) tone(220, 0.5, 'triangle', 0.15, 0, 180); }
     else if (e.t === 'gem') { if (AC && popT <= 0) { popT = 0.03; tone(1200 + R() * 400, 0.05, 'sine', 0.05); } }
@@ -848,7 +867,7 @@ function updateCars(dt) {
 }
 const tmpM = new Float32Array(16);
 function updateFoes(t) {
-  const f = game.f, cnt = [0, 0, 0, 0]; let sc = 0;
+  const f = game.f, cnt = [0, 0, 0, 0, 0]; let sc = 0;
   for (let i = 0; i < game.NF; i++) {
     if (!f.alive[i]) continue; const ty = f.type[i], m = foeMesh[ty], k = cnt[ty]++;
     const vx = f.vx[i], vz = f.vz[i], sp = Math.hypot(vx, vz), a = sp > 0.3 ? Math.atan2(vz, vx) : 0, s = FOE_SCALE[ty];
@@ -862,9 +881,10 @@ function updateFoes(t) {
     te[o + 12] = f.x[i]; te[o + 13] = bob; te[o + 14] = f.z[i]; te[o + 15] = 1;
     const ic = m.instanceColor.array; if (f.hitT[i] > 0.12) { ic[k * 3] = ic[k * 3 + 1] = ic[k * 3 + 2] = 2.6; } else if (f.burn[i] > 0) { const fl = 0.8 + 0.4 * Math.sin(t * 30 + i); ic[k * 3] = 2.2 * fl; ic[k * 3 + 1] = 0.9 * fl; ic[k * 3 + 2] = 0.4; if (R() < 0.08) fire.emit(f.x[i], 1 + R() * s, f.z[i], (R() - 0.5), 1.5 + R() * 2, (R() - 0.5), 0.5, 0.3, COL.kor, 1, -0.2); } else { ic[k * 3] = ic[k * 3 + 1] = ic[k * 3 + 2] = 1; }
     const so = sc * 16, se = foeShadow.instanceMatrix.array, ss = s * 1.5; se[so] = ss; se[so + 1] = 0; se[so + 2] = 0; se[so + 3] = 0; se[so + 4] = 0; se[so + 5] = 1; se[so + 6] = 0; se[so + 7] = 0; se[so + 8] = 0; se[so + 9] = 0; se[so + 10] = ss; se[so + 11] = 0; se[so + 12] = f.x[i]; se[so + 13] = 0.08; se[so + 14] = f.z[i]; se[so + 15] = 1; sc++;
+    if (ty === 4 && sp > 0.5 && R() < 0.12) dust.emit(f.x[i], 0.5, f.z[i], (R() - 0.5), 1 + R(), (R() - 0.5), 1, 1.1, COL.kul, 0.4, 1.4); // söndürdüğü izden kül
     if (ty === 3 && sp > 0.5 && R() < 0.3) dust.emit(f.x[i] + (R() - 0.5) * 3, 0.3, f.z[i] + (R() - 0.5) * 3, (R() - 0.5) * 2, 0.5, (R() - 0.5) * 2, 1.2, 2, COL.toz[1], 0.3, 2);
   }
-  for (let ty = 0; ty < 4; ty++) { foeMesh[ty].count = eyeMesh[ty].count = cnt[ty]; foeMesh[ty].instanceMatrix.needsUpdate = true; foeMesh[ty].instanceColor.needsUpdate = true; }
+  for (let ty = 0; ty < 5; ty++) { foeMesh[ty].count = eyeMesh[ty].count = cnt[ty]; foeMesh[ty].instanceMatrix.needsUpdate = true; foeMesh[ty].instanceColor.needsUpdate = true; }
   foeShadow.count = sc; foeShadow.instanceMatrix.needsUpdate = true;
   // hurda
   const ge = gemMesh.instanceMatrix.array, n = Math.min(400, game.gems.length);

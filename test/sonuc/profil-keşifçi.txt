@@ -1,10 +1,10 @@
-keşifçi: 9 koşu, 35.6 dk; en uzun 5:53; ilk şafak yok; araç açılışı Çakal 9.1. dk, Balyoz 17.1. dk
-  koşu 1 (Kum Tilkisi): 4:39 düştü, yakılan 2236 (kor 1952, ezme 284), seviye 14, patlak 0, +1066 hurda → 1066, atölye 2/2/1/1
-  koşu 2 (Kum Tilkisi): 4:27 düştü, yakılan 1825 (kor 1637, ezme 188), seviye 13, patlak 0, +955 hurda → 2021, atölye 3/2/2/2
-  koşu 3 (Çakal): 3:30 düştü, yakılan 1010 (kor 865, ezme 145), seviye 10, patlak 0, +587 hurda → 2608, atölye 3/3/2/2
-  koşu 4 (Çakal): 4:28 düştü, yakılan 1196 (kor 1014, ezme 182), seviye 8, patlak 0, +409 hurda → 3017, atölye 3/3/3/2
-  koşu 5 (Balyoz): 5:53 düştü, yakılan 2728 (kor 2495, ezme 233), seviye 14, patlak 0, +1231 hurda → 4248, atölye 4/3/3/3
-  koşu 6 (Çakal): 2:10 düştü, yakılan 315 (kor 259, ezme 56), seviye 5, patlak 0, +149 hurda → 4397, atölye 4/3/3/3
-  koşu 7 (Çakal): 2:29 düştü, yakılan 367 (kor 315, ezme 52), seviye 4, patlak 0, +99 hurda → 4496, atölye 4/3/3/3
-  koşu 8 (Balyoz): 4:29 düştü, yakılan 1626 (kor 1379, ezme 247), seviye 14, patlak 1, +1350 hurda → 5846, atölye 4/4/4/3
-  koşu 9 (Kum Tilkisi): 3:27 düştü, yakılan 1182 (kor 1084, ezme 98), seviye 9, patlak 0, +469 hurda → 6315, atölye 4/4/4/4
+keşifçi: 9 koşu, 38.5 dk; en uzun 8:00; ilk şafak 29.9. dk; araç açılışı Çakal 8.1. dk, Balyoz 18.0. dk; kademe 1 (açılış 1:29.9)
+  koşu 1 (Kum Tilkisi, k0): 4:14 düştü, yakılan 1892 (kor 1658, ezme 234), seviye 11, patlak 0, +704 hurda → 704, atölye 2/1/1/1
+  koşu 2 (Kum Tilkisi, k0): 3:53 düştü, yakılan 1273 (kor 1111, ezme 162), seviye 11, patlak 0, +746 hurda → 1450, atölye 2/2/2/1
+  koşu 3 (Çakal, k0): 4:11 düştü, yakılan 1626 (kor 1487, ezme 139), seviye 9, patlak 0, +495 hurda → 1945, atölye 3/2/2/2
+  koşu 4 (Kum Tilkisi, k0): 5:38 düştü, yakılan 2594 (kor 2353, ezme 241), seviye 15, patlak 0, +1534 hurda → 3479, atölye 3/3/3/3
+  koşu 5 (Balyoz, k0): 3:52 düştü, yakılan 1617 (kor 1494, ezme 123), seviye 10, patlak 0, +657 hurda → 4136, atölye 4/3/3/3
+  koşu 6 (Balyoz, k0): 8:00 ŞAFAK, yakılan 4831 (kor 4476, ezme 355), seviye 19, patlak 1, +3132 hurda → 7268, atölye 5/4/4/4
+  koşu 7 (Kum Tilkisi, k1): 2:05 düştü, yakılan 204 (kor 177, ezme 27), seviye 3, patlak 0, +74 hurda → 7342, atölye 5/4/4/4
+  koşu 8 (Çakal, k1): 1:37 düştü, yakılan 171 (kor 153, ezme 18), seviye 3, patlak 0, +79 hurda → 7421, atölye 5/4/4/4
+  koşu 9 (Çakal, k1): 4:52 düştü, yakılan 2506 (kor 2352, ezme 154), seviye 12, patlak 0, +1350 hurda → 8771, atölye 5/5/4/4

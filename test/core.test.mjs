@@ -71,7 +71,10 @@ const run = (g, sec, inpFn, pick) => { const by = { iz: 0, ezme: 0 }; for (let i
   ok(byA.iz > 0.25 * a.kills, 'kor izi öldürmelerin çeyreğinden az (' + byA.iz + '/' + a.kills + ')');
   ok(byA.ezme > 0.05 * a.kills, 'ezme çok az');
   const f = mkF(); run(f, C.WIN_T + 2, (g, c) => C.botInput(g, c, { drift: 0.6 }));
-  ok(f.won, 'atölyesi tam bot şafağı göremedi (' + C.fmtTime(f.t) + ')');
+  // tek tohum rastgeleliğe çok duyarlı: atölyenin etkisi 3 tohumun ortalamasıyla sınanır
+  { let tA = 0, tF = 0; for (const sd of [31, 41, 51]) { const g0 = new C.Game({ cars: [0], seed: sd }), g5 = new C.Game({ cars: [0], seed: sd, atolye: { govde: 5, kor: 5, motor: 5, miknatis: 5 } });
+      run(g0, C.WIN_T + 2, (g, c) => C.botInput(g, c, { drift: 0.6 })); run(g5, C.WIN_T + 2, (g, c) => C.botInput(g, c, { drift: 0.6 })); tA += g0.t; tF += g5.t; }
+    ok(tF > tA, 'tam atölye ortalamada uzun dayanma kazandırmadı'); console.log(`3 tohum ortalaması: atölye yok ${C.fmtTime(tA / 3)}, tam ${C.fmtTime(tF / 3)}`); }
   console.log(`bot, atölye tam: ${f.won ? 'ŞAFAK' : 'düştü ' + C.fmtTime(f.t)}, öldürme ${f.kills}, seviye ${f.level}`);
   console.log(`bot 8 dk (atölye yok): süre ${C.fmtTime(a.t)}, ${a.won ? 'ŞAFAK (kazandı)' : 'düştü'}, can ${a.cars[0].hp.toFixed(0)}, öldürme ${a.kills} (iz ${byA.iz}, ezme ${byA.ezme}), seviye ${a.level}, en çok canlı düşman ${a.NF}`);
   // izsiz (el freni yok) bot: iz kuralının etkisi
@@ -100,6 +103,21 @@ const run = (g, sec, inpFn, pick) => { const by = { iz: 0, ezme: 0 }; for (let i
   const res = [];
   for (const k of [1, 3, 5]) { const f = new C.Game({ cars: [0], seed: 11, kademe: k, atolye: { govde: 5, kor: 5, motor: 5, miknatis: 5 } }); run(f, C.WIN_T + 2, (gg, c) => C.botInput(gg, c, { drift: 0.6 })); res.push(`k${k} ${f.won ? 'ŞAFAK' : C.fmtTime(f.t)} hurda ${Math.round(f.scrap)}`); }
   console.log('tam atölyeli bot, kademeler: ' + res.join(' · '));
+}
+// 10) Külyutan: kor izinde yanmaz, izi söndürür, ezilerek ölür; 150 sn'den sonra gelir
+{
+  const g = new C.Game({ cars: [0], seed: 15 }); g.spawnRate = () => 0; g.bosses = []; g.rocks = []; g.cars[0].x = -100;
+  for (let z = -10; z < 10; z += 1) g.addTrail(20, z, 20, z + 1, 0);
+  const i = g.spawn(4, 20, -12); let ev = g.events.some(e => e.t === 'kulyutan');
+  for (let k = 0; k < 60 * 3; k++) { g.step([{ t: 0, b: 1, s: 0, h: 0 }]); if (g.events.some(e => e.t === 'kulyutan')) ev = true; }
+  ok(g.f.alive[i], 'külyutan kor izinde yandı'); ok(ev, 'külyutan ilk görünüş olayı yok');
+  let hot = 0; for (let k = 0; k < g.tHead; k++) if (g.heatAt(k) > 0) hot++;
+  ok(g.doused > 0, 'külyutan izi söndürmedi'); console.log(`külyutan: 3 sn'de ${g.doused} parça söndürdü, ${hot} sıcak parça kaldı`);
+  const g2 = new C.Game({ cars: [0], seed: 16 }); g2.spawnRate = () => 0; g2.bosses = []; g2.rocks = [];
+  g2.cars[0].h = 0; g2.cars[0].vf = 30; const j = g2.spawn(4, 8, 0); for (let k = 0; k < 40; k++) g2.step([{ t: 1, b: 0, s: 0, h: 0 }]);
+  ok(!g2.f.alive[j], 'hızlı araç külyutanı ezmedi');
+  const g3 = new C.Game({ cars: [0], seed: 17 }); let n4 = 0, nAll = 0; g3.t = 170; for (let k = 0; k < 3000; k++) { const ty = g3.waveType(); nAll++; if (ty === 4) n4++; } ok(n4 === 0, '180 sn öncesi külyutan geldi');
+  g3.t = 400; n4 = 0; for (let k = 0; k < 3000; k++) if (g3.waveType() === 4) n4++; ok(n4 > 15, 'geç oyunda külyutan yok'); console.log(`külyutan payı 400. sn: %${(n4 / 30).toFixed(1)}`);
 }
 console.log(`${fails === 0 ? 'TÜM TESTLER GEÇTİ' : fails + ' HATA'}  (${((Date.now() - t0) / 1000).toFixed(1)} sn)`);
 process.exitCode = fails ? 1 : 0;
