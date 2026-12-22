@@ -6,6 +6,7 @@ Tek `index.html`, three.js 0.160 (CDN). Üstten görünümlü araçla hayatta ka
 - Kayarken (Boşluk ya da sert dönüş) arka tekerlerden **kor izi** düşer. Kor, üstündeki düşmanı yakar ve 4,5 sn'de söner (yükseltmeyle uzar).
 - Sıcak iz yakındaki **sürüyü kendine çeker**.
 - **Kendi sıcak izinde kalırsan** lastik ısınır, dolunca patlar: 3 sn tutuş düşer ve hasar alırsın. İzi dik kesmek güvenli.
+- **Kor çemberi (v0.4.0):** kayma izi 26 m'den uzun olup kendine 4 m yaklaşınca kapanır (`CEMBER`, `ringTick`, olay `ring`). İçerideki küçükler yanar, iri canının %60'ını, dev %12'sini yitirir. 9 m içindekiler savrulur ve yarı can yitirir. Bekleme 1,5 sn; Külyutan etkilenmez.
 - **Ezme:** hızlıyken çarparak ezersin; yavaşken düşmanlar tutunup pençeler.
 
 ## Özellikler
@@ -33,7 +34,7 @@ Tek `index.html`, three.js 0.160 (CDN). Üstten görünümlü araçla hayatta ka
 - Çekirdekte s > 0 sağa döndürür. Klavye ve oyun kolunda sol = negatif; gerçek A tuşuyla sola dönüş doğrulandı.
 
 ## Sürüm önerisi
-**v0.3.0**. README satırı: "v0.3.0: yeni düşman Külyutan — kora dayanıklı, izini söndürür; ancak ezilerek ölür."
+**v0.4.0** (2026-12-22): kor çemberi, enkaz modelleri (`model/`, Kenney CC0; yüklenmezse kutu enkaz), müzik (`muzik/`, CC0; açılamazsa eski üretilen müzik).
 
 Önceki: v0.1.0 — ilk sürüm; v0.1.1 — iki kişi menüsü küçük pencereye sığıyor; v0.2.0 — 5 kor kademesi, kalabalıkta daha az takılma, zayıf cihazda otomatik düşük kalite.
 

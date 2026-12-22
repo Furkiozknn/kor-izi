@@ -257,6 +257,28 @@ function Game(opts) {
   this.nAlive = 0; this.spawnAcc = 0; this.bosses = [180, 360]; this.gems = [];
   this.grid = new Int32Array(GW * GW).fill(-1); this.next = new Int32Array(NF);
 }
+// kor çemberi: kayarak çizilen iz kendi üstüne kapanınca içi tutuşur
+const CEMBER = { sure: 7, kapan: 4, enAz: 26, alan: 45, bekle: 1.5, dalga: 9 };
+function polyArea(P) { let s = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) s += P[j][0] * P[i][1] - P[i][0] * P[j][1]; return Math.abs(s / 2); }
+function inPoly(P, x, z) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; }
+Game.prototype.ringTick = function (c) {
+  c.ringT = Math.max(0, (c.ringT || 0) - DT); const P = c.ring || (c.ring = []);
+  while (P.length && this.t - P[0][2] > CEMBER.sure) P.shift();
+  if (!c.trailOn) { if (P.length && this.t - P[P.length - 1][2] > 1.2) P.length = 0; return; }   // kısa kesintide çizgi sürer
+  const l = P[P.length - 1]; if (l && Math.hypot(c.x - l[0], c.z - l[1]) < 0.8) return;
+  P.push([c.x, c.z, this.t]);
+  if (c.ringT > 0) return;
+  let L = 0; for (let j = P.length - 1; j > 0; j--) { L += Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1]); if (L < CEMBER.enAz || Math.hypot(P[j - 1][0] - c.x, P[j - 1][1] - c.z) > CEMBER.kapan) continue;
+    const R = P.slice(j - 1).map(p => [p[0], p[1]]); if (polyArea(R) < CEMBER.alan) continue;
+    const f = this.f; let n = 0;
+    // küçükler yanar; iri canının %60'ını, dev %12'sini yitirir; külyutan kora dayanıklı
+    for (let i = 0; i < this.NF; i++) if (f.alive[i] && f.type[i] !== 4) { const T = f.type[i], full = FOES[T].hp * (1 + this.t / 170) * kademeHp(this.kad), inn = inPoly(R, f.x[i], f.z[i]);
+      if (inn) { f.hp[i] -= T === 3 ? full * 0.12 : T === 2 ? full * 0.6 : 1e6; f.burn[i] = 0.5; n++; continue; }
+      // dışarı yayılan alev dalgası: yakındakiler savrulur ve canının yarısını yitirir
+      let bd = CEMBER.dalga, bx = 0, bz = 0; for (const p of R) { const dx = f.x[i] - p[0], dz = f.z[i] - p[1], d = Math.hypot(dx, dz); if (d < bd) { bd = d; bx = dx / (d || 1); bz = dz / (d || 1); } }
+      if (bd < CEMBER.dalga) { f.hp[i] -= full * (T === 3 ? 0.05 : T === 2 ? 0.25 : 0.55); f.burn[i] = 0.5; const it = T === 3 ? 3 : 16; f.vx[i] += bx * it; f.vz[i] += bz * it; if (f.hp[i] <= 0) n++; } }
+    P.length = 0; c.ringT = CEMBER.bekle; this.rings = (this.rings || 0) + 1; this.ringMax = Math.max(this.ringMax || 0, n); this.ev({ t: 'ring', car: c.idx, pts: R, n }); return; }
+};
 function xpNeed(lv) { return Math.round(6 + 5 * Math.pow(lv, 1.35)); }
 Game.prototype.ev = function (o) { this.events.push(o); };
 Game.prototype.trailLife = function () { return 4.5 * (1 + 0.35 * this.up.izsure); };
@@ -344,7 +366,7 @@ Game.prototype.carPost = function (c) {
   const seg = (min) => { const L = c.lastW; if (Math.hypot(rl[0] - L[0], rl[1] - L[1]) < min) return false; this.addTrail(L[0], L[1], rl[0], rl[1], c.idx); this.addTrail(L[2], L[3], rr[0], rr[1], c.idx); c.lastW = [rl[0], rl[1], rr[0], rr[1]]; return true; };
   if (drifting) { if (!c.lastW) c.lastW = [rl[0], rl[1], rr[0], rr[1]]; else seg(0.6); c.driftT = (c.driftT || 0) + DT; }
   else { if (c.lastW) seg(0.1); c.lastW = null; if (c.driftT > 0) { if (c.driftT > 0.8) this.ev({ t: 'drift', car: c.idx, dur: c.driftT }); c.driftT = 0; } }
-  c.trailOn = drifting;
+  c.trailOn = drifting; this.ringTick(c);
   // kendi izine dönmek: sıcak izin üstündeyken lastik ısınır; dolunca patlar (tutuş düşer, hasar)
   let onHot = 0; const cells = this.trailNear(c.x, c.z, 2.2);
   for (const k of cells) { const h = this.heatAt(k); if (h > 0.15 && this.t - this.tr.t0[k] > 0.6 && segDist(c.x, c.z, this.tr.x1[k], this.tr.z1[k], this.tr.x2[k], this.tr.z2[k]) < this.tr.w[k] * 0.5 + 0.9) { onHot = Math.max(onHot, h); } }
@@ -487,7 +509,7 @@ function botInput(g, c, o) {
 globalThis.Core = { KADEME_MAX, kademeHp, kademeRate, kademeScrap, ATOLYE, atolyeCost, DT, ARENA, WIN_T, CARS, FOES, UPS, Car, Game, xpNeed, keySteer, fmtTime, botInput, mulberry32, clamp, wrapA, segDist, worldV };
 })();
 </script>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 <script type="module">
 // GÖRÜNÜM: three.js. Çekirdek (Core) sabit adımla yürür; burada çizim, ses, girdi ve arayüz var.
 import * as THREE from 'three';
@@ -555,18 +577,38 @@ const ground = new THREE.Mesh(new THREE.PlaneGeometry(2 * A + 400, 2 * A + 400),
 
 // ---------- dünya nesneleri (her oyunda tohumdan) ----------
 let world = null;
+// enkaz modelleri: Kenney Car Kit (CC0, model/KAYNAK.txt); yüklenmezse kutu enkazlar kalır
+const MODEL = {}; let modelMat = null;
+import('three/addons/loaders/GLTFLoader.js').then(async ({ GLTFLoader }) => {
+  const L = new GLTFLoader();
+  for (const n of ['sedan', 'van', 'truck', 'garbage-truck', 'debris-tire']) {
+    const s = (await L.loadAsync('model/' + n + '.glb')).scene; s.updateMatrixWorld(true); const parts = [];
+    s.traverse(o => { if (!o.isMesh || (n !== 'debris-tire' && /wheel-(front-left|back-right)/.test(o.name))) return; if (!modelMat) { modelMat = new THREE.MeshLambertMaterial({ map: o.material.map, color: 0x9a6a5c }); } const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(o.matrixWorld); parts.push(g); });
+    MODEL[n] = parts;
+  }
+  if (world) placeWrecks();
+}).catch(e => console.log('enkaz modeli yok: ' + e));
+function placeWrecks() {
+  if (!world.wrecks || !MODEL['debris-tire'] || world.modelli) return; world.modelli = true; for (const m of world.boxes) m.visible = false;
+  const rnd = C.mulberry32(41), names = ['sedan', 'van', 'truck', 'garbage-truck'], o = new THREE.Object3D(), put = (n, list) => { if (!list.length) return; for (const g of MODEL[n]) { const m = new THREE.InstancedMesh(g, modelMat, list.length); list.forEach((q, i) => { o.position.set(q[0], q[1], q[2]); o.rotation.set(q[4], q[3], q[5]); o.scale.setScalar(q[6]); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.userData.ortak = true; world.add(m); } };
+  const by = {}, tires = [];
+  for (const r of world.wrecks) { const n = names[(rnd() * 4) | 0], s = r.r * 0.86; (by[n] = by[n] || []).push([r.x, -0.12 * s, r.z, rnd() * 6.28, (rnd() - 0.5) * 0.25, (rnd() - 0.5) * 0.5, s]);
+    for (let k = 0; k < 2; k++) { const a = rnd() * 6.28; tires.push([r.x + Math.cos(a) * r.r * 1.15, 0.25, r.z + Math.sin(a) * r.r * 1.15, rnd() * 6, 0, 1.57, 2]); } }
+  for (const n in by) put(n, by[n]); put('debris-tire', tires);
+}
 const flatGeo = g => { const n = g.index ? g.toNonIndexed() : g; n.computeVertexNormals(); return n; };
 const outlineMat = new THREE.MeshBasicMaterial({ color: PAL.gece, side: THREE.BackSide });
 function buildWorld(g) {
-  if (world) { scene.remove(world); world.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+  if (world) { scene.remove(world); world.traverse(o => { if (o.geometry && !o.userData.ortak) o.geometry.dispose(); }); }
   world = new THREE.Group(); const rnd = C.mulberry32(77);
   const inst = (geo, mat, list, fn) => { const m = new THREE.InstancedMesh(flatGeo(geo), mat, list.length), o = new THREE.Object3D(); list.forEach((p, i) => { fn(o, p, i); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); world.add(m); return m; };
   const rocks = g.rocks.filter(r => r.kind === 0), wrecks = g.rocks.filter(r => r.kind === 1);
   inst(new THREE.DodecahedronGeometry(1, 0), toon(PAL.kaya), rocks, (o, r) => { o.position.set(r.x, r.r * 0.35, r.z); o.scale.set(r.r * 1.05, r.r * 0.8, r.r); o.rotation.set(rnd() * 0.4, rnd() * 6, 0); });
   inst(new THREE.DodecahedronGeometry(1, 0), toon(PAL.kaya2), rocks, (o, r) => { o.position.set(r.x + r.r * 0.5, r.r * 0.2, r.z - r.r * 0.4); o.scale.setScalar(r.r * 0.45); o.rotation.y = rnd() * 6; });
   // enkaz: devrik, paslı araç gövdesi
-  inst(new THREE.BoxGeometry(2, 1, 1), toon(PAL.enkaz), wrecks, (o, r) => { o.position.set(r.x, r.r * 0.32, r.z); o.scale.set(r.r * 1.9, r.r * 0.62, r.r * 0.95); o.rotation.set(0, rnd() * 6, (rnd() - 0.5) * 0.5); });
-  inst(new THREE.BoxGeometry(1, 1, 1), toon(0x3d2a2e), wrecks, (o, r) => { o.position.set(r.x, r.r * 0.75, r.z); o.scale.set(r.r * 1.1, r.r * 0.45, r.r * 0.85); o.rotation.y = rnd() * 6; });
+  world.wrecks = wrecks; world.boxes = [];
+  world.boxes.push(inst(new THREE.BoxGeometry(2, 1, 1), toon(PAL.enkaz), wrecks, (o, r) => { o.position.set(r.x, r.r * 0.32, r.z); o.scale.set(r.r * 1.9, r.r * 0.62, r.r * 0.95); o.rotation.set(0, rnd() * 6, (rnd() - 0.5) * 0.5); }));
+  world.boxes.push(inst(new THREE.BoxGeometry(1, 1, 1), toon(0x3d2a2e), wrecks, (o, r) => { o.position.set(r.x, r.r * 0.75, r.z); o.scale.set(r.r * 1.1, r.r * 0.45, r.r * 0.85); o.rotation.y = rnd() * 6; }));
   // sınır: alçak kaya duvarı ve kazıklar
   const edge = []; for (let s = -A; s <= A; s += 5.5) for (const [x, z] of [[s, -A - 3], [s, A + 3], [-A - 3, s], [A + 3, s]]) edge.push([x + (rnd() - 0.5) * 2, z + (rnd() - 0.5) * 2, rnd()]);
   inst(new THREE.DodecahedronGeometry(1, 0), toon(PAL.kaya), edge, (o, p) => { const s = 3 + p[2] * 3.5; o.position.set(p[0], s * 0.4, p[1]); o.scale.set(s, s * 0.9, s); o.rotation.y = p[2] * 9; });
@@ -578,7 +620,7 @@ function buildWorld(g) {
   // uzak tepeler
   const far = []; for (let k = 0; k < 40; k++) { const a = k / 40 * 6.283, r = A + 120 + rnd() * 80; far.push([Math.cos(a) * r, Math.sin(a) * r, rnd()]); }
   inst(new THREE.ConeGeometry(1, 1, 5), toon(0x2a2036), far, (o, p) => { const s = 40 + p[2] * 50; o.position.set(p[0], s * 0.3, p[1]); o.scale.set(s * 1.5, s * 0.6, s * 1.2); });
-  scene.add(world);
+  scene.add(world); placeWrecks();
 }
 
 // ---------- araç modeli ----------
@@ -687,6 +729,29 @@ function syncTrail2(g) {
 }
 function resetTrail() { trT.fill(-1e6); trHead = 0; trEnd.clear(); trG.attributes.t0.clearUpdateRanges(); trG.attributes.t0.needsUpdate = true; }
 
+// ---------- kor çemberi: başlangıç işareti, kapanınca iç alan parlar ----------
+const ringV = [0, 1].map(() => {
+  const n = 240, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.55, depthWrite: false })); l.frustumCulled = false; l.visible = false; scene.add(l);
+  const m = new THREE.Mesh(new THREE.RingGeometry(2.6, 3.3, 28), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.8, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = 0.16; m.visible = false; scene.add(m);
+  return { l, m, n };
+});
+const ringF = [];
+function syncRings(g, dt) {
+  for (let i = 0; i < 2; i++) { const v = ringV[i], c = g && g.cars[i], P = c && c.alive && c.ring; let len = 0;
+    if (P) for (let k = 1; k < P.length; k++) len += Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]);
+    const on = !!P && P.length > 8 && len > 14; v.l.visible = v.m.visible = on; if (!on) continue;
+    const a = v.l.geometry.attributes.position, s = Math.max(0, P.length - v.n); for (let k = s; k < P.length; k++) a.setXYZ(k - s, P[k][0], 0.14, P[k][1]); a.needsUpdate = true; v.l.geometry.setDrawRange(0, P.length - s);
+    const near = Math.hypot(P[0][0] - c.x, P[0][1] - c.z); v.m.position.x = P[0][0]; v.m.position.z = P[0][1]; const q = 1 + Math.sin(g.t * 9) * 0.12; v.m.scale.set(q, q, q); v.m.material.opacity = len > 26 ? (near < 16 ? 1 : 0.65) : 0.25; }
+  for (let i = ringF.length - 1; i >= 0; i--) { const r = ringF[i]; r.t += dt; const k = 1 - r.t / 0.9; if (k <= 0) { scene.remove(r.m); r.m.geometry.dispose(); r.m.material.dispose(); ringF.splice(i, 1); } else r.m.material.opacity = 0.75 * k * k; }
+}
+function ringBurst(e) {
+  const sh = new THREE.Shape(e.pts.map(p => new THREE.Vector2(p[0], -p[1]))), m = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ color: 0xff8a30, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  m.rotation.x = -Math.PI / 2; m.position.y = 0.18; m.renderOrder = 3; scene.add(m); ringF.push({ m, t: 0 });
+  let cx = 0, cz = 0; for (const p of e.pts) { cx += p[0] / e.pts.length; cz += p[1] / e.pts.length; }
+  for (let k = 0; k < 150; k++) { const p = e.pts[(R() * e.pts.length) | 0], q = Math.sqrt(R()), x = cx + (p[0] - cx) * q, z = cz + (p[1] - cz) * q; fire.emit(x, 0.2, z, (R() - 0.5) * 2, 5 + R() * 11, (R() - 0.5) * 2, 0.6 + R() * 0.8, 0.5 + R() * 0.5, R() < 0.4 ? COL.kivilcim : COL.kor2, 1, -0.3); }
+}
+
 // ---------- parçacıklar: toz/kül (normal) + kor/kıvılcım (toplamalı) ----------
 function Pool(N, additive) {
   const P = new Float32Array(N * 3), Cc = new Float32Array(N * 4), S = new Float32Array(N), V = new Float32Array(N * 3), L = new Float32Array(N), L0 = new Float32Array(N), Gr = new Float32Array(N), col = new Float32Array(N * 4);
@@ -725,7 +790,10 @@ function audioInit() {
   // kor çıtırtısı: yüksek geçiren gürültü, iz sıcaklığıyla açılır
   { const n = AC.createBufferSource(); n.buffer = noiseBuf; n.loop = true; const f = AC.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 2500; const g = AC.createGain(); g.gain.value = 0; n.connect(f); f.connect(g); g.connect(sfxG); n.start(); crack = g; }
   musT = AC.currentTime + 0.1;
+  // müzik: Abstraction (CC0), bkz. muzik/KAYNAK.txt; dosya açılamazsa eski üretilen döngü çalar
+  fetch('muzik/col.ogg').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => AC.decodeAudioData(b)).then(b => { trkG = AC.createGain(); trkG.gain.value = 1; trkG.connect(musG); const s = AC.createBufferSource(); s.buffer = b; s.loop = true; s.connect(trkG); s.start(); window.__muzik = b.duration; }).catch(() => { });
 }
+let trkG = null;
 function tone(freq, dur, type, vol, when, glide) { if (!AC) return; const t = AC.currentTime + (when || 0), o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t); if (glide) o.frequency.exponentialRampToValueAtTime(glide, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || 0.2, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g); g.connect(sfxG); o.start(t); o.stop(t + dur + 0.05); }
 function noise(dur, freq, vol, type) { if (!AC) return; const t = AC.currentTime, n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); n.buffer = noiseBuf; f.type = type || 'lowpass'; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); n.connect(f); f.connect(g); g.connect(sfxG); n.start(t, Math.random()); n.stop(t + dur + 0.05); }
 let popT = 0;
@@ -741,6 +809,7 @@ function setEngine(p, car, on) {
 // müzik: karanlık synth döngüsü (Re minör), 104 vuruş/dk; sürü kalabalıklaştıkça davul katmanı
 let musT = 0, musStep = 0, musI = 0;
 function musicTick() {
+  if (trkG) { trkG.gain.setTargetAtTime(state === 'play' ? 1.2 + Math.min(0.9, (game ? game.nAlive : 0) / 160) : 0.7, AC.currentTime, 0.6); return; }
   if (!AC || !save.muzik || state === 'menu') return;
   const spb = 60 / 104 / 2, chords = [[50, 53, 57], [46, 50, 53], [48, 52, 55], [45, 49, 52]], mf = n => 440 * Math.pow(2, (n - 69) / 12);
   while (musT < AC.currentTime + 0.25) {
@@ -796,7 +865,7 @@ function startGame(o) {
   steerS[0] = steerS[1] = 0; acc = 0; last = performance.now(); shake = 0; runStats = { iz: 0, ezme: 0, patlak: 0 };
   camT = { x: 0, z: 0, d: 40 }; state = 'play'; show(null); $('hud').classList.add('on'); $('dokun').classList.toggle('on', isTouch);
   for (const p of [0, 1]) document.querySelector('.oy.p' + p).style.display = p < players ? 'block' : 'none';
-  save.oyun++; persist(); audioInit(); note('Kay ve iz bırak! Kor sürüyü yakar.', '#ffb347', 3);
+  save.oyun++; persist(); audioInit(); note(save.oyun % 2 ? 'Kay ve iz bırak! Kor sürüyü yakar.' : 'İzini çember yapıp kapat: içindeki sürü tutuşur!', '#ffb347', 3.5);
 }
 window.__start = startGame;
 function show(id) { for (const e of ['menu', 'durak', 'secim', 'sonuc']) $(e).classList.toggle('on', e === id); fitScreens(); }
@@ -824,6 +893,7 @@ function onEvents() {
       for (let k = 0; k < (e.big ? 12 : 4); k++) fire.emit(e.x, 1, e.z, (R() - 0.5) * 10, 2 + R() * 4, (R() - 0.5) * 10, 0.3 + R() * 0.3, 0.3, COL.kivilcim, 1, 0); }
     else if (e.t === 'hurt') { if (e.why === 'kaya' || e.why === 'duvar') { shake = Math.max(shake, 0.3); if (AC) { noise(0.25, 500, 0.4); tone(70, 0.25, 'sine', 0.35, 0, 35); } const c = game.cars[e.car]; for (let k = 0; k < 10; k++) fire.emit(c.x, 0.8, c.z, (R() - 0.5) * 9, 2 + R() * 3, (R() - 0.5) * 9, 0.35, 0.3, COL.kivilcim, 1, 0); } }
     else if (e.t === 'burst') { runStats.patlak++; shake = Math.max(shake, 0.5); note((players > 1 ? (e.car + 1) + '. OYUNCU: ' : '') + 'LASTİK PATLADI!', '#ff5a4a', 2); if (AC) { noise(0.35, 1800, 0.5, 'bandpass'); tone(60, 0.3, 'sine', 0.4, 0, 30); } const c = game.cars[e.car]; for (let k = 0; k < 24; k++) dust.emit(c.x, 0.6, c.z, (R() - 0.5) * 6, 1 + R() * 2, (R() - 0.5) * 6, 1.4, 1.6, COL.kul, 0.7, 1.6); }
+    else if (e.t === 'ring') { ringBurst(e); shake = Math.max(shake, 0.35 + Math.min(0.5, e.n * 0.02)); runStats.cember = (runStats.cember || 0) + 1; note(e.n ? 'KOR ÇEMBERİ! ' + e.n + ' yandı' : 'KOR ÇEMBERİ', '#ffd27a', 1.8); if (AC) { noise(0.9, 900, 0.55); tone(60, 0.7, 'sine', 0.45, 0, 30); tone(330, 0.5, 'triangle', 0.18, 0.05, 990); } }
     else if (e.t === 'wreck') { shake = 1; note((players > 1 ? (e.car + 1) + '. OYUNCU ' : 'ARAÇ ') + 'DÜŞTÜ', '#ff5a4a', 2.5); if (AC) { noise(0.8, 400, 0.6); tone(50, 0.8, 'sawtooth', 0.3, 0, 25); } const c = game.cars[e.car]; for (let k = 0; k < 40; k++) { dust.emit(c.x, 1, c.z, (R() - 0.5) * 7, 2 + R() * 4, (R() - 0.5) * 7, 2, 2.6, COL.kul, 0.8, 1.5); fire.emit(c.x, 1, c.z, (R() - 0.5) * 8, 3 + R() * 6, (R() - 0.5) * 8, 0.9, 0.5, COL.kor2, 1, 0); } }
     else if (e.t === 'kulyutan') { note('KÜLYUTAN: kora dayanıklı, izini söndürür — EZ!', '#7fe0ff', 3.2); if (AC) tone(130, 0.6, 'square', 0.12, 0, 90); }
     else if (e.t === 'boss') { note('DEV GELİYOR!', '#ff5a4a', 3); shake = 0.6; if (AC) { tone(55, 1.4, 'sawtooth', 0.3, 0, 45); tone(82, 1.4, 'sawtooth', 0.2, 0.1, 70); } }
@@ -937,7 +1007,7 @@ function frame(now) {
     if (state === 'play' && !window.__sabitPR) { lowN = fps < 45 ? lowN + 1 : 0; if (lowN >= 3 && renderer.getPixelRatio() > 0.6) { renderer.setPixelRatio(Math.max(0.6, renderer.getPixelRatio() - 0.2)); resize(); lowN = 0; }
       // çözünürlük en altta ve hâlâ yavaşsa: iz parıltısı, tam ekran katmanlar kapanır, parçacık yarıya iner
       else if (lowN >= 3 && !lowQ) { lowQ = true; glowMesh.visible = false; $('gren').style.display = $('vin').style.display = 'none'; lowN = 0; } } if (state === 'play' && performance.now() > 4000) fpsMin = Math.min(fpsMin, fps); fpsN = 0; fpsT = now; }
-  popT -= dtr; musicTick(); const tA = performance.now();
+  popT -= dtr; musicTick(); syncRings(state === 'menu' ? null : game, state === 'pause' || state === 'choice' ? 0 : dtr); const tA = performance.now();
   if (state === 'play' && game) {
     acc += dtr; let n = 0;
     while (acc >= DT && n < 5) { acc -= DT; n++;

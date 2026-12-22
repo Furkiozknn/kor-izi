@@ -15,6 +15,7 @@ Hold out for eight minutes until dawn. Solo or two players on one keyboard. One 
 
 - Kayarken (Boşluk ya da sert dönüş) arka tekerlerden **kor izi** düşer. Kor, üstünden geçen düşmanı yakar ve birkaç saniyede söner.
 - Sıcak iz yakındaki sürüyü kendine çeker.
+- **Kor çemberi:** kayarak sürünün çevresini dolan ve izini kapat. Çemberin içi tutuşur, dışa yayılan alev dalgası yakındakileri savurur. Külyutan etkilenmez.
 - Kendi sıcak izinde kalırsan lastik ısınır, dolunca patlar: tutuş düşer ve hasar alırsın. İzi dik kesmek güvenlidir.
 - Hızlıyken çarparak ezersin; yavaşken düşmanlar tutunup pençeler.
 
@@ -64,7 +65,12 @@ Gerçek oyuncuyla, sesle, oyun koluyla ve telefonda denenmedi.
 - `v0.1.1`: iki kişi menüsü 960x540 ve 640x360 pencereye sığıyor (başlık kırpılıyor, tuş satırı görünmüyordu).
 - `v0.2.0`: şafaktan sonra açılan 5 kor kademesi (her kademede sürü daha dayanıklı, hurda daha bol); kalabalık sürüde daha az takılma, zayıf cihazda otomatik düşük kalite.
 - `v0.3.0`: yeni düşman Külyutan (240. saniyeden sonra): kora dayanıklı, izini söndürür; ancak ezilerek ölür.
+- `v0.4.0`: kor çemberi, hurda araba modelleri ve müzik.
 
 ## Lisans
 
-MIT. Bkz. [LICENSE](LICENSE).
+Kod MIT. Bkz. [LICENSE](LICENSE).
+
+Müzik: "Sketchbook 2024-08-21", Abstraction (Tallbeard Studios), [FREE Music Loop Bundle](https://tallbeard.itch.io/music-loop-bundle), CC0. Ayrıntı: `muzik/KAYNAK.txt`.
+
+Enkaz modelleri: Kenney, [Car Kit](https://kenney-assets.itch.io/car-kit), CC0. Ayrıntı: `model/KAYNAK.txt`.

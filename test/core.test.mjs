@@ -49,6 +49,16 @@ const run = (g, sec, inpFn, pick) => { const by = { iz: 0, ezme: 0 }; for (let i
   for (let k = 0; k < 90; k++) g.step([{ t: 1, b: 0, s: 0, h: 0 }]); for (let k = 0; k < 300; k++) g.step([{ t: 1, b: 0, s: 1, h: 1 }]);
   ok(g.cars[0].speed() > 9 && Math.abs(g.cars[0].slipR) < 0.8, 'uzun kayma sürdürülemiyor');
 }
+// 4c) Kor çemberi: kayarak kapanan iz içindeki sürüyü yakar, dışındakine ve külyutana dokunmaz
+{
+  const g = new C.Game({ cars: [0], seed: 4 }); g.spawnRate = () => 0; g.bosses = []; g.rocks = []; const c = g.cars[0]; let n = 0, ic = -1, dis = -1, kul = -1, iri = -1;
+  for (let k = 0; k < 60 * 14 && !n; k++) { g.step([{ t: 1, b: 0, s: k > 60 ? 1 : 0, h: 0 }]);
+    if (k === 60 * 3) { const P = c.ring; ok(P.length > 10, 'çember çizgisi tutulmadı'); }
+    for (const e of g.events) if (e.t === 'ring') n++;
+    if (ic < 0 && c.ring && c.ring.length > 40) { let x = 0, z = 0; for (const p of c.ring) { x += p[0] / c.ring.length; z += p[1] / c.ring.length; } ic = g.spawn(0, x, z); iri = g.spawn(2, x + 1, z + 1); kul = g.spawn(4, x - 1, z); dis = g.spawn(0, x + 60, z); g.f.v0 = g.f.hp[iri]; } }
+  ok(n === 1, 'kor çemberi kapanmadı'); ok(!g.f.alive[ic] || g.f.hp[ic] <= 0, 'çemberin içi yanmadı'); ok(g.f.alive[dis] && g.f.hp[dis] > 0, 'çemberin dışı yandı'); ok(g.f.alive[kul], 'külyutan çemberde öldü'); ok(g.f.hp[iri] < g.f.v0, 'iri zarar görmedi');
+  console.log(`kor çemberi: ${g.t.toFixed(1)}. sn'de kapandı`);
+}
 // 5) Yavaşken pençe hasarı, hızlıyken ezme
 {
   const g = new C.Game({ cars: [0], seed: 5 }); g.spawnRate = () => 0; g.bosses = []; g.rocks = [];
