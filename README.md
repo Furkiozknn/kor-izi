@@ -69,6 +69,7 @@ Gerçek oyuncuyla, sesle, oyun koluyla ve telefonda denenmedi.
 - `v0.3.0`: yeni düşman Külyutan (240. saniyeden sonra): kora dayanıklı, izini söndürür; ancak ezilerek ölür.
 - `v0.4.0`: kor çemberi, hurda araba modelleri ve müzik.
 - `v0.5.0`: İngilizce arayüz (menüdeki düğme), genel ses seviyesi ve oyun sonunda skor paylaşma.
+- `v0.5.1`: itch.io tam ekran düğmesi sağ alttaki ses ve paylaş düğmelerini örtmüyor.
 
 ## Lisans
 
