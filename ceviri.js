@@ -179,6 +179,7 @@ window.CEVIRI = [
   ["Klavye ister", "Needs a keyboard"],
   ["Oklarla dön, GAZ ile hızlan, KAY ile kor izi bırak", "Steer with the arrows, GAS to go, DRIFT to leave an ember trail"],
   ["Bir yükseltme seç", "Pick an upgrade"],
+  ["Kademe: # (sürü +%#)", "Tier: # (horde +#%)"],
   ["Kademe: normal", "Tier: normal"],
 ];
 // Parmakla oynanırken: [Türkçe metin, dokunmatikte Türkçesi, dokunmatikte İngilizcesi].
