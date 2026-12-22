@@ -72,6 +72,7 @@ Gerçek oyuncuyla, sesle, oyun koluyla ve telefonda denenmedi.
 - `v0.5.1`: itch.io tam ekran düğmesi sağ alttaki ses ve paylaş düğmelerini örtmüyor.
 - `v0.6.0`: ikinci saha Petrol Sahası: kaygan birikintiler kor değince zincirleme tutuşur. Ayrıca telefonda dokunmatik anlatım ve yerleşim, İngilizce arayüzde kalan Türkçeler, ses düzeyi dengesi.
 - `v0.6.1`: İngilizcede kademe düğmesi ve yeni araç adları çevrildi.
+- `v0.6.2`: dokunmatikte duraklat düğmesi. Android geri tuşu oyunu duraklatır, sayfadan çıkarmaz; duraklatınca dil ve ses düğmeleri skoru örtmez, menüde sürüm yazar.
 
 ## Lisans
 

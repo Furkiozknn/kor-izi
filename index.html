@@ -75,6 +75,7 @@
   .dok #dokun.on { display:block; }
   .dok .oy.p0 { bottom:auto; top:38px; width:170px; }   /* sol alt direksiyon tuşlarının */
   @media (orientation:portrait) { #menu { padding-top:46px; align-items:flex-start; } #menu .kutu { transform-origin:top center; } }   /* üst köşe dil ve ses düğmelerinin */
+  .dok #dokun.on ~ #tDur { display:flex; } #tDur { position:fixed; right:12px; top:56px; width:46px; height:46px; border-radius:50%; background:rgba(20,10,24,.45); border:2px solid rgba(255,244,230,.35); display:none; align-items:center; justify-content:center; gap:5px; z-index:4; touch-action:none; } #tDur i { width:5px; height:17px; border-radius:2px; background:rgba(255,244,230,.9); }
   #dokun div { position:absolute; bottom:18px; width:84px; height:84px; border-radius:50%; background:rgba(255,241,224,.12); border:2px solid rgba(255,241,224,.25); display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:800; pointer-events:auto; }
   .ikili { display:flex; gap:14px; } .ikili > div { flex:1 1 0; min-width:0; }
   @media (max-width:560px) { .ikili { display:block; } }
@@ -132,8 +133,9 @@
   <div class="altsira"><button class="btn" id="sonYeni">Yeniden (R)</button><button class="btn ikincil" id="sonMenu">Menü (Esc)</button></div>
 </div></div>
 <div id="dokun"><div id="tSol" style="left:16px">◀</div><div id="tSag" style="left:112px">▶</div><div id="tEl" style="right:112px">KAY</div><div id="tGaz" style="right:16px">GAZ</div></div>
-<script src="ceviri.js?v=0.6.1"></script>
-<script src="ortak.js?v=0.6.1"></script>
+<div id="tDur" title="Duraklat"><i></i><i></i></div>
+<script src="ceviri.js?v=0.6.2"></script>
+<script src="ortak.js?v=0.6.2"></script>
 <script id="core">
 // ÇEKİRDEK: DOM yok. Araç fiziği (Kızıl Viraj'dan taşındı), kor izi, sürü, yükseltmeler. Sabit adım 1/60, belirlenimci.
 (function () {
@@ -945,6 +947,7 @@ function inputFor(p, n) {
 for (const [id, k] of [['tSol', 'sol'], ['tSag', 'sag'], ['tGaz', 'gaz'], ['tEl', 'el']]) { const el = $(id); el.addEventListener('pointerdown', e => { e.preventDefault(); touch[k] = true; audioInit(); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(ev, () => { touch[k] = false; }); }
 const isTouch = matchMedia('(pointer:coarse)').matches;
 
+$('tDur').addEventListener('pointerdown', e => { e.preventDefault(); pause(true); });
 // ---------- oyun durumu ----------
 let state = 'menu', game = null, carsV = [], players = 1, acc = 0, last = performance.now(), shake = 0, notT = 0, camT = { x: 0, z: 0, d: 40 }, runStats = null;
 window.__inp = null;
@@ -1175,7 +1178,7 @@ $('devam').onclick = () => pause(false); $('yeniden').onclick = () => startGame(
 $('sonYeni').onclick = () => startGame(); $('sonMenu').onclick = () => toMenu();
 refreshMenu(); requestAnimationFrame(frame);
 // dil, ses seviyesi, paylaşma
-Ortak.kur({ adres: 'https://furkiozknn.github.io/kor-izi/', menude: () => state === 'menu' || state === 'pause',
+Ortak.kur({ adres: 'https://furkiozknn.github.io/kor-izi/', menude: () => state === 'menu' || state === 'pause', ust: () => state === 'pause' ? 104 : 0,
   paylas: () => state !== 'result' || !game ? '' : game.t >= C.WIN_T ? `Kor İzi'nde şafağı gördüm, ${game.kills} düşman yaktım. Sen görebilir misin?` : `Kor İzi'nde ${C.fmtTime(game.t)} dayandım, ${game.kills} düşman yaktım. Sen şafağı görür müsün?` });
 </script>
 </body>
