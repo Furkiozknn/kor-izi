@@ -6,7 +6,7 @@ Tek `index.html`, three.js 0.160 (CDN). Üstten görünümlü araçla hayatta ka
 - Kayarken (Boşluk ya da sert dönüş) arka tekerlerden **kor izi** düşer. Kor, üstündeki düşmanı yakar ve 4,5 sn'de söner (yükseltmeyle uzar).
 - Sıcak iz yakındaki **sürüyü kendine çeker**.
 - **Kendi sıcak izinde kalırsan** lastik ısınır, dolunca patlar: 3 sn tutuş düşer ve hasar alırsın. İzi dik kesmek güvenli.
-- **Kor çemberi (v0.4.0):** kayma izi 26 m'den uzun olup kendine 4 m yaklaşınca kapanır (`CEMBER`, `ringTick`, olay `ring`). İçerideki küçükler yanar, iri canının %60'ını, dev %12'sini yitirir. 9 m içindekiler savrulur ve yarı can yitirir. Bekleme 1,5 sn; Külyutan etkilenmez.
+- **Kor çemberi (v0.5.0):** kayma izi 26 m'den uzun olup kendine 4 m yaklaşınca kapanır (`CEMBER`, `ringTick`, olay `ring`). İçerideki küçükler yanar, iri canının %60'ını, dev %12'sini yitirir. 9 m içindekiler savrulur ve yarı can yitirir. Bekleme 1,5 sn; Külyutan etkilenmez.
 - **Ezme:** hızlıyken çarparak ezersin; yavaşken düşmanlar tutunup pençeler.
 
 ## Özellikler
@@ -86,3 +86,7 @@ Tek `index.html`, three.js 0.160 (CDN). Üstten görünümlü araçla hayatta ka
 - Tarayıcı (başsız Edge, 1280x720): 8 Külyutan izi söndürdü (20 parça), 56 kare/sn, konsol hatası 0. Ekran görüntüsünde zırhlı siluet diğerlerinden ayrışıyor.
 - Test edilemeyen: gerçek oyuncunun Külyutan'ı ezmeyi ne kadar çabuk öğrendiği; benzetim botu onu özellikle hedeflemiyor, yalnız yakındaysa yöneliyor.
 - Yedek: `_yedek\drift-kacis_20261219-042640_kulyutan.zip`.
+
+## Dil, ses, paylaşma (v0.5.0, 22.12.2026)
+- `ortak.js` + `ceviri.js`. Kodda Türkçe metin anahtardır; yeni metin ekleyince `ceviri` tablosuna İngilizcesi de eklenir (`#` sayı, `{}` herhangi metin, sıra aynı kalmalı).
+- Çevrilmemiş metinler: konsolda `Ortak.eksik`.

@@ -1,5 +1,7 @@
 # Kor İzi
 
+*English:* free browser game, [play it here](https://furkiozknn.github.io/kor-izi/). The menu has a Türkçe/English button.
+
 Gece çölünde arabayla hayatta kalma: kay, arkanda kor izi bırak, sürüyü yak, şafağa kadar dayan.
 Tek kişi ya da aynı klavyede iki kişi.
 
@@ -66,6 +68,7 @@ Gerçek oyuncuyla, sesle, oyun koluyla ve telefonda denenmedi.
 - `v0.2.0`: şafaktan sonra açılan 5 kor kademesi (her kademede sürü daha dayanıklı, hurda daha bol); kalabalık sürüde daha az takılma, zayıf cihazda otomatik düşük kalite.
 - `v0.3.0`: yeni düşman Külyutan (240. saniyeden sonra): kora dayanıklı, izini söndürür; ancak ezilerek ölür.
 - `v0.4.0`: kor çemberi, hurda araba modelleri ve müzik.
+- `v0.5.0`: İngilizce arayüz (menüdeki düğme), genel ses seviyesi ve oyun sonunda skor paylaşma.
 
 ## Lisans
 
