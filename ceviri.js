@@ -169,4 +169,18 @@ window.CEVIRI = [
   ["#. OYUNCU", "PLAYER #"],
   ["2. OYUNCUNUN ARACI", "PLAYER 2'S CAR"],
   ["normal", "normal"],
+  ["SAHA", "FIELD"],
+  ["Kum Çölü", "Sand Desert"],
+  ["Kayalar ve enkazlar; klasik gece.", "Rocks and wrecks; the classic night."],
+  ["Petrol Sahası", "Oil Field"],
+  ["Birikintiler kaygan; kor değince zincirleme tutuşur.", "Pools are slippery; an ember sets them alight in a chain."],
+  ["Petrolün üstünde kay: birikinti tutuşur, sen çık!", "Drift over the oil: the pool ignites, get out!"],
+  ["Ekrandaki tuşlarla sür", "Drive with the on-screen buttons"],
+  ["Klavye ister", "Needs a keyboard"],
+  ["Oklarla dön, GAZ ile hızlan, KAY ile kor izi bırak", "Steer with the arrows, GAS to go, DRIFT to leave an ember trail"],
+  ["Bir yükseltme seç", "Pick an upgrade"],
+  ["Kademe: normal", "Tier: normal"],
+];
+// Parmakla oynanırken: [Türkçe metin, dokunmatikte Türkçesi, dokunmatikte İngilizcesi].
+window.DOKUNMA = [
 ];

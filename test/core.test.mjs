@@ -129,5 +129,17 @@ const run = (g, sec, inpFn, pick) => { const by = { iz: 0, ezme: 0 }; for (let i
   const g3 = new C.Game({ cars: [0], seed: 17 }); let n4 = 0, nAll = 0; g3.t = 170; for (let k = 0; k < 3000; k++) { const ty = g3.waveType(); nAll++; if (ty === 4) n4++; } ok(n4 === 0, '180 sn öncesi külyutan geldi');
   g3.t = 400; n4 = 0; for (let k = 0; k < 3000; k++) if (g3.waveType() === 4) n4++; ok(n4 > 15, 'geç oyunda külyutan yok'); console.log(`külyutan payı 400. sn: %${(n4 / 30).toFixed(1)}`);
 }
+// 11) Petrol Sahası: birikintiler oluşur, sıcak iz tutuşturur, içindeki yanar, sonra kurur; düz sahada birikinti yok
+{
+  ok(new C.Game({ cars: [0], seed: 18 }).pools.length === 0, 'çöl sahasında birikinti var');
+  const g = new C.Game({ cars: [0], seed: 18, saha: 1 }); g.spawnRate = () => 0; g.bosses = []; g.rocks = [];
+  ok(g.pools.length > 60, 'birikinti az: ' + g.pools.length);
+  g.pools = g.pools.slice(0, 2); const [p, q] = g.pools; q.x = p.x + 60; q.z = p.z; g.cars[0].x = p.x - 40; g.cars[0].z = p.z;
+  const i = g.spawn(0, p.x, p.z), wait = n => { for (let k = 0; k < n * 60; k++) { g.f.x[i] = p.x; g.f.z[i] = p.z; g.step([{ t: 0, b: 1, s: 0, h: 0 }]); } };
+  wait(1); ok(p.st === 0 && g.f.alive[i], 'iz yokken tutuştu');
+  g.addTrail(p.x - 1, p.z, p.x + 1, p.z, 0); wait(1.2); ok(p.st === 2, 'sıcak iz tutuşturmadı, durum ' + p.st); ok(q.st === 0, 'uzak birikinti de tutuştu');
+  wait(C.PETROL.yan - 1); ok(!g.f.alive[i], 'içindeki düşman yanmadı'); wait(2); ok(p.st === 3, 'yanınca kurumadı, durum ' + p.st);
+  wait(C.PETROL.kuru + 1); ok(p.st === 0, 'kuruyan birikinti dolmadı, durum ' + p.st); console.log('petrol: tutuştu, yaktı, kurudu, yeniden doldu');
+}
 console.log(`${fails === 0 ? 'TÜM TESTLER GEÇTİ' : fails + ' HATA'}  (${((Date.now() - t0) / 1000).toFixed(1)} sn)`);
 process.exitCode = fails ? 1 : 0;
