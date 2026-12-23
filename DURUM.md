@@ -1,4 +1,4 @@
-# Kor İzi (18. Drift Kaçış) — durum (23 Ara 2026, v0.9.0)
+# Kor İzi (18. Drift Kaçış) — durum (23 Ara 2026, v0.10.0)
 
 Tek `index.html`, three.js 0.160 (`three/` klasörü). Üstten görünümlü araçla hayatta kalma: kay, arkanda kor izi bırak, sürüyü yak, şafağa (8 dakika) kadar dayan.
 
@@ -121,3 +121,6 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Üstten görünümlü ara
 
 ## v0.9.0 (23.12.2026)
 - Çölün kayaları ve sınır duvarı yeni modellerle çizilir; kumda kuru ot öbekleri var. Şafak kapanışında da görünürler.
+
+## v0.10.0 (23.12.2026)
+- Gerçek kayıt sesler: motor, lastik kayması, çarpma ve arkanda yanan kor izinin çıtırtısı.

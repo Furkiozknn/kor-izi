@@ -137,9 +137,9 @@
 </div></div>
 <div id="dokun"><div id="tSol" style="left:16px">◀</div><div id="tSag" style="left:112px">▶</div><div id="tEl" style="right:112px">KAY</div><div id="tGaz" style="right:16px">GAZ</div></div>
 <div id="tDur" title="Duraklat"><i></i><i></i></div>
-<script src="ceviri.js?v=0.9.0"></script>
-<script src="ortak.js?v=0.9.0"></script>
-<script src="sahne.js?v=0.9.0"></script>
+<script src="ceviri.js?v=0.10.0"></script>
+<script src="ortak.js?v=0.10.0"></script>
+<script src="sahne.js?v=0.10.0"></script>
 <script id="core">
 // ÇEKİRDEK: DOM yok. Araç fiziği (Kızıl Viraj'dan taşındı), kor izi, sürü, yükseltmeler. Sabit adım 1/60, belirlenimci.
 (function () {
@@ -902,7 +902,18 @@ const COL = { toz: [new THREE.Color(0x8a7088), new THREE.Color(0x9c7f8c), new TH
 const R = Math.random;
 
 // ---------- ses (kodla) ----------
-let AC = null, master = null, sfxG = null, musG = null, noiseBuf = null, crack = null; const eng = [];
+let AC = null, master = null, sfxG = null, musG = null, noiseBuf = null, crack = null, crackF = null; const eng = [];
+// motor, lastik ve çarpma kayıtları (bkz. ses/KAYNAK.txt); açılamazsa üretilen sesler çalar
+const kayit = {};
+function kayitYukle() {
+  const al = (ad, f) => fetch('ses/' + ad + '.ogg').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => AC.decodeAudioData(b)).then(f).catch(() => { });
+  const dongu = (b, v, hedef) => { const s = AC.createBufferSource(), k = AC.createGain(); s.buffer = b; s.loop = true; k.gain.value = v; s.connect(k); k.connect(hedef); s.start(0, Math.random() * b.duration); return s; };
+  al('motor', b => { for (const e of eng) { e.m = dongu(b, 6, e.mf); e.sg.gain.value = 0.35; } });   // kayıt öne geçer, üretilen motor altında devir tonunu tutar
+  al('kayma', b => { for (const e of eng) { e.k = dongu(b, 1.2, e.ng); e.nf.disconnect(); } });
+  al('carpma', b => { kayit.carpma = b; });
+  al('ates', b => { const f = AC.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 300; f.connect(crack); dongu(b, 4, f); crackF.disconnect(); });
+}
+function carpma(v) { const b = kayit.carpma; if (!b) return false; const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; s.playbackRate.value = 0.85 + Math.random() * 0.3; g.gain.value = v; s.connect(g); g.connect(sfxG); s.start(); return true; }
 function audioInit() {
   if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
   const K = window.AudioContext || window.webkitAudioContext; if (!K) return;
@@ -911,12 +922,13 @@ function audioInit() {
   noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   for (let p = 0; p < 2; p++) {
     const o1 = AC.createOscillator(), o2 = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain(); o1.type = 'sawtooth'; o2.type = 'square'; f.type = 'lowpass'; f.Q.value = 3; g.gain.value = 0;
-    o1.connect(f); o2.connect(f); f.connect(g); g.connect(sfxG); o1.start(); o2.start();
+    const sg = AC.createGain(), mf = AC.createBiquadFilter(); mf.type = 'lowpass'; mf.connect(g); o1.connect(sg); o2.connect(sg); sg.connect(f); f.connect(g); g.connect(sfxG); o1.start(); o2.start();
     const n = AC.createBufferSource(); n.buffer = noiseBuf; n.loop = true; const nf = AC.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = 1500; nf.Q.value = 4; const ng = AC.createGain(); ng.gain.value = 0; n.connect(nf); nf.connect(ng); ng.connect(sfxG); n.start();
-    eng.push({ o1, o2, f, g, ng });
+    eng.push({ o1, o2, f, g, ng, sg, mf, nf });
   }
   // kor çıtırtısı: yüksek geçiren gürültü, iz sıcaklığıyla açılır
-  { const n = AC.createBufferSource(); n.buffer = noiseBuf; n.loop = true; const f = AC.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 2500; const g = AC.createGain(); g.gain.value = 0; n.connect(f); f.connect(g); g.connect(sfxG); n.start(); crack = g; }
+  { const n = AC.createBufferSource(); n.buffer = noiseBuf; n.loop = true; const f = AC.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 2500; const g = AC.createGain(); g.gain.value = 0; n.connect(f); f.connect(g); g.connect(sfxG); n.start(); crack = g; crackF = f; }
+  kayitYukle();
   musT = AC.currentTime + 0.1;
   // müzik: Abstraction (CC0), bkz. muzik/KAYNAK.txt; dosya açılamazsa eski üretilen döngü çalar
   fetch('muzik/col.ogg').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => AC.decodeAudioData(b)).then(b => { trkG = AC.createGain(); trkG.gain.value = 1; trkG.connect(musG); const s = AC.createBufferSource(); s.buffer = b; s.loop = true; s.connect(trkG); s.start(); window.__muzik = b.duration; }).catch(() => { });
@@ -930,7 +942,7 @@ function setEngine(p, car, on) {
   if (!on || !car || !car.alive) { e.g.gain.setTargetAtTime(0, t, 0.08); e.ng.gain.setTargetAtTime(0, t, 0.05); return; }
   const sp = Math.abs(car.vf), fr = sp / car.spec.vtop, gear = Math.min(3, Math.floor(fr * 4)), inG = fr * 4 - gear, rpm = 0.25 + inG * 0.7 + (gear ? 0.1 : 0);
   const fq = 42 + rpm * 105 + gear * 6 + car.inp.t * 8;
-  e.o1.frequency.setTargetAtTime(fq, t, 0.03); e.o2.frequency.setTargetAtTime(fq * 0.5, t, 0.03); e.f.frequency.setTargetAtTime(280 + rpm * 1200 * (0.5 + car.inp.t * 0.5), t, 0.05);
+  e.o1.frequency.setTargetAtTime(fq, t, 0.03); e.o2.frequency.setTargetAtTime(fq * 0.5, t, 0.03); e.f.frequency.setTargetAtTime(280 + rpm * 1200 * (0.5 + car.inp.t * 0.5), t, 0.05); if (e.m) { e.m.playbackRate.setTargetAtTime(fq / 70, t, 0.03); e.mf.frequency.setTargetAtTime(700 + rpm * 2400 * (0.4 + car.inp.t * 0.6), t, 0.05); }
   e.g.gain.setTargetAtTime(0.05 + car.inp.t * 0.05 + rpm * 0.03, t, 0.05);
   const sl = Math.abs(car.slipR); e.ng.gain.setTargetAtTime(sp > 6 && sl > 0.14 ? Math.min(0.13, (sl - 0.14) * 0.35) : 0, t, 0.05);
 }
@@ -1018,13 +1030,13 @@ function onEvents() {
       for (let k = 0; k < (e.by === 'iz' ? 8 : 4); k++) fire.emit(e.x, 0.6 + R(), e.z, (R() - 0.5) * 6, 2 + R() * 5, (R() - 0.5) * 6, 0.5 + R() * 0.6, 0.35, e.by === 'iz' ? COL.kor : COL.kivilcim, 1, -0.3);
       if (AC && popT <= 0) { popT = 0.045; e.by === 'iz' ? noise(0.12, 3000, 0.08, 'highpass') : tone(140 + R() * 60, 0.09, 'square', 0.07, 0, 60); }
       if (big) { shake = Math.max(shake, e.type === 3 ? 0.9 : 0.25); if (e.type === 3) { note('DEV YANDI!', '#ffb347', 2.2); tone(110, 0.8, 'sawtooth', 0.25, 0, 40); } } }
-    else if (e.t === 'ram') { const c = game.cars[e.car]; if (e.big) { shake = Math.max(shake, 0.35); if (AC) { noise(0.25, 600, 0.35); tone(80, 0.2, 'sine', 0.3, 0, 40); } }
+    else if (e.t === 'ram') { const c = game.cars[e.car]; if (e.big) { shake = Math.max(shake, 0.35); if (AC) { noise(0.25, 600, carpma(0.4) ? 0.2 : 0.35); tone(80, 0.2, 'sine', 0.3, 0, 40); } }
       for (let k = 0; k < (e.big ? 12 : 4); k++) fire.emit(e.x, 1, e.z, (R() - 0.5) * 10, 2 + R() * 4, (R() - 0.5) * 10, 0.3 + R() * 0.3, 0.3, COL.kivilcim, 1, 0); }
-    else if (e.t === 'hurt') { if (e.why === 'kaya' || e.why === 'duvar') { shake = Math.max(shake, 0.3); if (AC) { noise(0.25, 500, 0.4); tone(70, 0.25, 'sine', 0.35, 0, 35); } const c = game.cars[e.car]; for (let k = 0; k < 10; k++) fire.emit(c.x, 0.8, c.z, (R() - 0.5) * 9, 2 + R() * 3, (R() - 0.5) * 9, 0.35, 0.3, COL.kivilcim, 1, 0); } }
+    else if (e.t === 'hurt') { if (e.why === 'kaya' || e.why === 'duvar') { shake = Math.max(shake, 0.3); if (AC) { noise(0.25, 500, carpma(0.6) ? 0.22 : 0.4); tone(70, 0.25, 'sine', 0.35, 0, 35); } const c = game.cars[e.car]; for (let k = 0; k < 10; k++) fire.emit(c.x, 0.8, c.z, (R() - 0.5) * 9, 2 + R() * 3, (R() - 0.5) * 9, 0.35, 0.3, COL.kivilcim, 1, 0); } }
     else if (e.t === 'burst') { runStats.patlak++; shake = Math.max(shake, 0.5); note((players > 1 ? (e.car + 1) + '. OYUNCU: ' : '') + 'LASTİK PATLADI!', '#ff5a4a', 2); if (AC) { noise(0.35, 1800, 0.5, 'bandpass'); tone(60, 0.3, 'sine', 0.4, 0, 30); } const c = game.cars[e.car]; for (let k = 0; k < 24; k++) dust.emit(c.x, 0.6, c.z, (R() - 0.5) * 6, 1 + R() * 2, (R() - 0.5) * 6, 1.4, 1.6, COL.kul, 0.7, 1.6); }
     else if (e.t === 'ring') { ringBurst(e); shake = Math.max(shake, 0.35 + Math.min(0.5, e.n * 0.02)); runStats.cember = (runStats.cember || 0) + 1; note(e.n ? 'KOR ÇEMBERİ! ' + e.n + ' yandı' : 'KOR ÇEMBERİ', '#ffd27a', 1.8); if (AC) { noise(0.9, 900, 0.55); tone(60, 0.7, 'sine', 0.45, 0, 30); tone(330, 0.5, 'triangle', 0.18, 0.05, 990); } }
     else if (e.t === 'petrol') { save.petrolGor = 1; const c = game.cars[0], d = Math.hypot(e.x - c.x, e.z - c.z); if (d < 60) { shake = Math.max(shake, 0.22); for (let k = 0; k < 14; k++) { const a = R() * 6.283, q = R() * e.r; fire.emit(e.x + Math.cos(a) * q, 0.3, e.z + Math.sin(a) * q, Math.cos(a) * 3, 6 + R() * 8, Math.sin(a) * 3, 0.6 + R() * 0.4, 1.2, COL.kor2, 0.9, -0.2); } if (AC && popT <= 0.02) { popT = 0.08; noise(0.6, 420, 0.4); tone(75, 0.45, 'sine', 0.3, 0, 38); } } }
-    else if (e.t === 'wreck') { shake = 1; note((players > 1 ? (e.car + 1) + '. OYUNCU ' : 'ARAÇ ') + 'DÜŞTÜ', '#ff5a4a', 2.5); if (AC) { noise(0.8, 400, 0.6); tone(50, 0.8, 'sawtooth', 0.3, 0, 25); } const c = game.cars[e.car]; for (let k = 0; k < 40; k++) { dust.emit(c.x, 1, c.z, (R() - 0.5) * 7, 2 + R() * 4, (R() - 0.5) * 7, 2, 2.6, COL.kul, 0.8, 1.5); fire.emit(c.x, 1, c.z, (R() - 0.5) * 8, 3 + R() * 6, (R() - 0.5) * 8, 0.9, 0.5, COL.kor2, 1, 0); } }
+    else if (e.t === 'wreck') { shake = 1; note((players > 1 ? (e.car + 1) + '. OYUNCU ' : 'ARAÇ ') + 'DÜŞTÜ', '#ff5a4a', 2.5); if (AC) { noise(0.8, 400, carpma(0.9) ? 0.4 : 0.6); tone(50, 0.8, 'sawtooth', 0.3, 0, 25); } const c = game.cars[e.car]; for (let k = 0; k < 40; k++) { dust.emit(c.x, 1, c.z, (R() - 0.5) * 7, 2 + R() * 4, (R() - 0.5) * 7, 2, 2.6, COL.kul, 0.8, 1.5); fire.emit(c.x, 1, c.z, (R() - 0.5) * 8, 3 + R() * 6, (R() - 0.5) * 8, 0.9, 0.5, COL.kor2, 1, 0); } }
     else if (e.t === 'kulyutan') { note('KÜLYUTAN: kora dayanıklı, izini söndürür — EZ!', '#7fe0ff', 3.2); if (AC) tone(130, 0.6, 'square', 0.12, 0, 90); }
     else if (e.t === 'boss' && e.i >= 0 && players === 1 && Sahne.ilk('kor-izi', 'dev')) devSahnesi(e.i);
     else if (e.t === 'boss') { note('DEV GELİYOR!', '#ff5a4a', 3); shake = 0.6; if (AC) { tone(55, 1.4, 'sawtooth', 0.3, 0, 45); tone(82, 1.4, 'sawtooth', 0.2, 0.1, 70); } }
@@ -1325,7 +1337,7 @@ $('devam').onclick = () => pause(false); $('yeniden').onclick = () => startGame(
 $('sonYeni').onclick = () => startGame(); $('sonMenu').onclick = () => toMenu();
 refreshMenu(); requestAnimationFrame(frame);
 // dil, ses seviyesi, paylaşma
-Ortak.kur({ adres: 'https://furkiozknn.github.io/kor-izi/', kaynak: ['Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0', 'Kenney · Car Kit · kenney-assets.itch.io · CC0', 'LowBitLab · PSX Desert Canyon Sampler · lowbitlab.itch.io · CC0', 'BOOM · Poly Forest · boomstudio.itch.io · CC0'], menude: () => state === 'menu' || state === 'pause', ust: () => state === 'pause' ? 104 : 0,
+Ortak.kur({ adres: 'https://furkiozknn.github.io/kor-izi/', kaynak: ['Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0', 'Kenney · Car Kit · kenney-assets.itch.io · CC0', 'LowBitLab · PSX Desert Canyon Sampler · lowbitlab.itch.io · CC0', 'BOOM · Poly Forest · boomstudio.itch.io · CC0', 'NOX SOUND · Essentials Series · nox-sound-design.itch.io · CC0', 'Kenney, Landeplage · Starter Kit Racing · github.com/KenneyNL · CC0'], menude: () => state === 'menu' || state === 'pause', ust: () => state === 'pause' ? 104 : 0,
   paylas: () => state !== 'result' || !game ? '' : game.t >= C.WIN_T ? `Kor İzi'nde şafağı gördüm, ${game.kills} düşman yaktım. Sen görebilir misin?` : `Kor İzi'nde ${C.fmtTime(game.t)} dayandım, ${game.kills} düşman yaktım. Sen şafağı görür müsün?` });
 </script>
 </body>

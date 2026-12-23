@@ -78,6 +78,7 @@ Gerçek oyuncuyla, sesle, oyun koluyla ve telefonda denenmedi.
 - `v0.7.2`: dar telefon ekranında uzun yazılar kesilmez, iki satıra iner. three.js oyunun kendi klasöründen yüklenir; oyun başka bir siteye bağlı kalmadan açılır.
 - `v0.8.0`: kısa ara sahneler: ilk oyunda giriş, ilk Dev gelişi, şafak ve düşüş kapanışı. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.
 - `v0.9.0`: çölün kayaları ve sınır duvarı yeni modellerle çizilir; kumda kuru ot öbekleri var. Şafak kapanışında da görünürler.
+- `v0.10.0`: gerçek kayıt sesler: motor, lastik kayması, çarpma ve arkanda yanan kor izinin çıtırtısı.
 
 ## Lisans
 
@@ -92,3 +93,5 @@ Enkaz modelleri: Kenney, [Car Kit](https://kenney-assets.itch.io/car-kit), CC0. 
 Çöl modelleri: LowBitLab, [PSX Desert Canyon Sampler](https://lowbitlab.itch.io/free-psx-desert-canyon-sampler), CC0. Ayrıntı: `model/KAYNAK.txt`.
 
 Kaya ve kuru otlar: BOOM, [Poly Forest](https://boomstudio.itch.io/poly-forest), CC0. Ayrıntı: `model/KAYNAK.txt`.
+
+Motor ve ateş sesi: NOX SOUND, [Essentials Series](https://nox-sound-design.itch.io/essentials-series-sfx-nox-sound); lastik kayması (Landeplage) ve çarpma: Kenney, [Starter Kit Racing](https://github.com/KenneyNL/Starter-Kit-Racing), CC0. Ayrıntı: `ses/KAYNAK.txt`.
