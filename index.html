@@ -139,10 +139,10 @@
 </div></div>
 <div id="dokun"><div id="tSol" style="left:16px">◀</div><div id="tSag" style="left:112px">▶</div><div id="tEl" style="right:112px">KAY</div><div id="tGaz" style="right:16px">GAZ</div><div id="tBom" style="right:64px;bottom:110px;font-size:15px">BOMBA</div></div>
 <div id="tDur" title="Duraklat"><i></i><i></i></div>
-<script src="ceviri.js?v=0.12.1"></script>
-<script src="ortak.js?v=0.12.1"></script>
-<script src="sahne.js?v=0.12.1"></script>
-<script src="market.js?v=0.12.1"></script>
+<script src="ceviri.js?v=0.13.0"></script>
+<script src="ortak.js?v=0.13.0"></script>
+<script src="sahne.js?v=0.13.0"></script>
+<script src="market.js?v=0.13.0"></script>
 <script id="core">
 // ÇEKİRDEK: DOM yok. Araç fiziği (Kızıl Viraj'dan taşındı), kor izi, sürü, yükseltmeler. Sabit adım 1/60, belirlenimci.
 (function () {
@@ -1374,15 +1374,15 @@ Market.kur({
   nasil: ['Hurda düşmanlardan düşer. Kor özü kazanmak için Dev yak (+3), en az beş düşmanı kor çemberine kapat (+1) ya da şafağı gör (+5). Topladığın her hurda çöl seviyeni de yükseltir.', 'Enemies drop scrap. Earn ember cores by burning a Giant (+3), trapping five or more enemies in an ember ring (+1) or reaching dawn (+5). All scrap you collect also raises your desert level.'],
   urunler: C.ATOLYE.map(u => ({ id: u.id, grup: 'atolye', tur: 'kademe', ikon: IKONU[u.id], ad: [u.ad, ATOLYE_EN[u.id][0]], acik: ['Her kademe: ' + u.tanim.replace(/^./, h => h.toLocaleLowerCase('tr')) + '.', ATOLYE_EN[u.id][1]], fiyat: Array.from({ length: u.max }, (_, n) => ({ hurda: C.atolyeCost(n) })), sv: [1, 2, 4, 6, 8] })).concat([
     { id: 'erken', grup: 'gece', tur: 'stok', max: 3, ikon: 'kutu', ad: ['Erken yükseltme', 'Early upgrade'], acik: ['Geceye üç yükseltmeden birini seçerek başlarsın.', 'Start the night by picking one of three upgrades.'], fiyat: [{ hurda: 90 }], sv: [2] },
-    { id: 'tamir', grup: 'gece', tur: 'stok', max: 2, ikon: 'kalp', ad: ['Tamir takımı', 'Repair kit'], acik: ['Araç düşeceği anda %40 gövdeyle ayağa kalkar, yakındaki sürü savrulur.', 'When your car would fall, it gets back up with 40% hull and pushes the horde away.'], fiyat: [{ hurda: 220 }], sv: [3] },
-    { id: 'bomba', grup: 'gece', tur: 'stok', max: 2, ikon: 'bomba', ad: ['Kor bombası', 'Ember bomb'], acik: ['F tuşu ya da BOMBA düğmesi çevrendeki sürüyü bir anda tutuşturur.', 'Press F or the BOMB button to set the horde around you on fire.'], fiyat: [{ oz: 5 }], sv: [4] },
-    { id: 'izMavi', grup: 'kor', yer: 'iz', renk: 'radial-gradient(circle,#d6f0ff,#2f7bff)', kar: [0.12, 0, 0.1, 0.1, 0.95, 0, 1.15, 0.1, 0], ad: ['Mavi kor', 'Blue embers'], acik: ['İzin gaz alevi gibi mavi yanar.', 'Your trail burns blue like a gas flame.'], fiyat: [{ hurda: 150, oz: 4 }], sv: [2] },
-    { id: 'izYesil', grup: 'kor', yer: 'iz', renk: 'radial-gradient(circle,#eaffc4,#3fbf3a)', kar: [0.25, 0.3, 0, 0.95, 0.25, 0, 0.05, 0.15, 0.3], ad: ['Zehir yeşili kor', 'Venom embers'], acik: ['Karanlıkta en uzaktan görünen iz.', 'The trail you can see from furthest away.'], fiyat: [{ hurda: 260, oz: 8 }], sv: [4] },
-    { id: 'izMor', grup: 'kor', yer: 'iz', renk: 'radial-gradient(circle,#ffd9ff,#a83bff)', kar: [0.7, 0.1, 0, 0.12, 0.35, 0, 1, 0.1, 0], ad: ['Mor kor', 'Violet embers'], acik: ['Şafağı görenlerin izi.', 'The trail of those who saw the dawn.'], fiyat: [{ hurda: 400, oz: 12 }], sv: [6], kosul: () => save.sabah > 0 ? null : ['Bir kez şafağı görmek gerekir', 'Needs one dawn survived'] },
+    { id: 'tamir', grup: 'gece', kd: 'n', tur: 'stok', max: 2, ikon: 'kalp', ad: ['Tamir takımı', 'Repair kit'], acik: ['Araç düşeceği anda %40 gövdeyle ayağa kalkar, yakındaki sürü savrulur.', 'When your car would fall, it gets back up with 40% hull and pushes the horde away.'], fiyat: [{ hurda: 220 }], sv: [3] },
+    { id: 'bomba', grup: 'gece', kd: 'n', tur: 'stok', max: 2, ikon: 'bomba', ad: ['Kor bombası', 'Ember bomb'], acik: ['F tuşu ya da BOMBA düğmesi çevrendeki sürüyü bir anda tutuşturur.', 'Press F or the BOMB button to set the horde around you on fire.'], fiyat: [{ oz: 5 }], sv: [4] },
+    { id: 'izMavi', grup: 'kor', kd: 'n', yer: 'iz', renk: 'radial-gradient(circle,#d6f0ff,#2f7bff)', kar: [0.12, 0, 0.1, 0.1, 0.95, 0, 1.15, 0.1, 0], ad: ['Mavi kor', 'Blue embers'], acik: ['İzin gaz alevi gibi mavi yanar.', 'Your trail burns blue like a gas flame.'], fiyat: [{ hurda: 150, oz: 4 }], sv: [2] },
+    { id: 'izYesil', grup: 'kor', kd: 'a', yer: 'iz', renk: 'radial-gradient(circle,#eaffc4,#3fbf3a)', kar: [0.25, 0.3, 0, 0.95, 0.25, 0, 0.05, 0.15, 0.3], ad: ['Zehir yeşili kor', 'Venom embers'], acik: ['Karanlıkta en uzaktan görünen iz.', 'The trail you can see from furthest away.'], fiyat: [{ hurda: 260, oz: 8 }], sv: [4] },
+    { id: 'izMor', grup: 'kor', kd: 'e', yer: 'iz', renk: 'radial-gradient(circle,#ffd9ff,#a83bff)', kar: [0.7, 0.1, 0, 0.12, 0.35, 0, 1, 0.1, 0], ad: ['Mor kor', 'Violet embers'], acik: ['Şafağı görenlerin izi.', 'The trail of those who saw the dawn.'], fiyat: [{}], sv: [1], kosul: () => save.sabah > 0 ? null : ['Bir kez şafağı görmek gerekir', 'Needs one dawn survived'] },
     { id: 'boyaKum', grup: 'boya', yer: 'boya', renk: '#d9b36a', boya: 0xd9b36a, ad: ['Kum rengi', 'Sand'], acik: ['Çölde gizlenir, sürüden gizlenmez.', 'Hides in the desert, not from the horde.'], fiyat: [{ hurda: 80 }], sv: [1] },
-    { id: 'boyaKizil', grup: 'boya', yer: 'boya', renk: '#c22a2a', boya: 0xc22a2a, ad: ['Kızgın demir', 'Red-hot iron'], acik: ['Korun içinden çıkmış gibi.', 'As if it rolled out of the embers.'], fiyat: [{ hurda: 180 }], sv: [3] },
-    { id: 'boyaKemik', grup: 'boya', yer: 'boya', renk: '#efe6d2', boya: 0xefe6d2, ad: ['Kemik beyazı', 'Bone white'], acik: ['Karanlıkta aracını kaybetmezsin.', 'You never lose your car in the dark.'], fiyat: [{ hurda: 300 }], sv: [5] },
-    { id: 'boyaGece', grup: 'boya', yer: 'boya', renk: '#3a3560', boya: 0x4a4390, ad: ['Kademe laciverti', 'Tier navy'], acik: ['Kor kademesini açanlara.', 'For those who unlocked ember tiers.'], fiyat: [{ hurda: 450, oz: 10 }], sv: [7], kosul: () => save.kadAcik >= 2 ? null : ['Kor kademesi 2 gerekir', 'Needs ember tier 2'] },
+    { id: 'boyaKizil', grup: 'boya', kd: 'n', yer: 'boya', renk: '#c22a2a', boya: 0xc22a2a, ad: ['Kızgın demir', 'Red-hot iron'], acik: ['Korun içinden çıkmış gibi.', 'As if it rolled out of the embers.'], fiyat: [{ hurda: 180 }], sv: [3] },
+    { id: 'boyaKemik', grup: 'boya', kd: 'a', yer: 'boya', renk: '#efe6d2', boya: 0xefe6d2, ad: ['Kemik beyazı', 'Bone white'], acik: ['Karanlıkta aracını kaybetmezsin.', 'You never lose your car in the dark.'], fiyat: [{ hurda: 300 }], sv: [5] },
+    { id: 'boyaGece', grup: 'boya', kd: 'e', yer: 'boya', renk: '#3a3560', boya: 0x4a4390, ad: ['Kademe laciverti', 'Tier navy'], acik: ['Kor kademesini açanlara.', 'For those who unlocked ember tiers.'], fiyat: [{}], sv: [1], kosul: () => save.kadAcik >= 2 ? null : ['Kor kademesi 2 gerekir', 'Needs ember tier 2'] },
   ]),
   kayit: () => save.market, kaydet: () => { for (const u of C.ATOLYE) save.at[u.id] = save.market.al[u.id] || 0; persist(); }, xp: () => save.hurda, cuzdan: () => ({ hurda: save.cuzdan, oz: save.oz }), ode: f => { save.cuzdan -= f.hurda || 0; save.oz -= f.oz || 0; },
   ses: t => { audioInit(); if (t === 'al') { tone(660, 0.1, 'square', 0.1); tone(990, 0.2, 'square', 0.1, 0.08); } else tone(520, 0.1, 'triangle', 0.14); }, degisti: izUygula, kapandi: refreshMenu,

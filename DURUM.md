@@ -1,4 +1,4 @@
-# Kor İzi (18. Drift Kaçış) — durum (23 Ara 2026, v0.12.1)
+# Kor İzi (18. Drift Kaçış) — durum (23 Ara 2026, v0.13.0)
 
 Tek `index.html`, three.js 0.160 (`three/` klasörü). Üstten görünümlü araçla hayatta kalma: kay, arkanda kor izi bırak, sürüyü yak, şafağa (8 dakika) kadar dayan.
 
@@ -135,12 +135,16 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Üstten görünümlü ara
 
 ## Market
 - Kurallar ve ekran `market.js` (yedi web oyununda aynı dosya, asıl testi `yaris/test/market.test.mjs`). Ürünler ve cüzdan oyunun kendi kodunda, `market` başlığı altında.
-- Para: `save.cuzdan` (hurda), `save.oz` (kor Ã¶zÃ¼). Seviye toplam hurdadan (`save.hurda`), eÅŸik 100Â·nÂ·(nâˆ’1)/2. AtÃ¶lye markete taÅŸÄ±ndÄ±; kademeler yine `save.at` iÃ§inde, eski kayÄ±t aynen aÃ§Ä±lÄ±r.
-- Kor Ã¶zÃ¼: Dev +3, en az 5 dÃ¼ÅŸmanlÄ± kor Ã§emberi +1 (gecede en Ã§ok 6), ÅŸafak +5 + kor kademesi.
-- Gece Ã§antasÄ± Ã§ekirdekte: `opts.erken`, `opts.kurtar`, `opts.bomba` (`bombaAt` sÄ±radaki adÄ±mda patlar). Ä°ki kiÅŸide de aÃ§Ä±k, Ã§Ã¼nkÃ¼ oyun ortaklaÅŸa. Ä°z rengi `IZ.m` kanal matrisi (`uR`).
+- Kademe: üründe `kd` (yoksa standart, `n` nadir, `a` altın, `e` efsane). Efsanenin fiyatı `[{}]`, koşulu `kosul()`.
+- Para: `save.cuzdan` (hurda), `save.oz` (kor özü). Seviye toplam hurdadan (`save.hurda`), eşik 100·n·(n−1)/2. Atölye markete taşındı; kademeler yine `save.at` içinde, eski kayıt aynen açılır.
+- Kor özü: Dev +3, en az 5 düşmanlı kor çemberi +1 (gecede en çok 6), şafak +5 + kor kademesi.
+- Gece çantası çekirdekte: `opts.erken`, `opts.kurtar`, `opts.bomba` (`bombaAt` sıradaki adımda patlar). İki kişide de açık, çünkü oyun ortaklaşa. İz rengi `IZ.m` kanal matrisi (`uR`).
 
 ## v0.12.0 (23.12.2026)
-- Market aÃ§Ä±ldÄ±: atÃ¶lye buraya taÅŸÄ±ndÄ±; erken yÃ¼kseltme, tamir takÄ±mÄ±, kor bombasÄ±, mavi, yeÅŸil ve mor kor izi, dÃ¶rt araÃ§ boyasÄ± eklendi. Yeni kaynak kor Ã¶zÃ¼; Ã¼rÃ¼nlerin seviye kilidi ve sÄ±nÄ±rÄ± var.
+- Market açıldı: atölye buraya taşındı; erken yükseltme, tamir takımı, kor bombası, mavi, yeşil ve mor kor izi, dört araç boyası eklendi. Yeni kaynak kor özü; ürünlerin seviye kilidi ve sınırı var.
 
 ## v0.12.1 (23.12.2026)
 - Market kilit yazıları çöl seviyesini kendi adıyla söyler; İngilizcede tekil para adı düzeldi.
+
+## v0.13.0 (23.12.2026)
+- Market ürünleri standart, nadir, altın ve efsane diye ayrıldı; her kademenin kendi rozeti ve çerçevesi var. Mor kor şafağı görünce, Kademe laciverti kor kademesi 2 açılınca parasız alınır.

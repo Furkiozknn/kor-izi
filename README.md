@@ -30,9 +30,10 @@ Hold out for eight minutes until dawn. Solo or two players on one keyboard. One 
 
 ## Market
 
-TopladÄ±ÄŸÄ±n hurda ve kor Ã¶zÃ¼yle atÃ¶lye kademeleri, erken yÃ¼kseltme, tamir takÄ±mÄ±, kor bombasÄ±, renkli kor izi ve boya
-alÄ±nÄ±r. Kor Ã¶zÃ¼ Dev yakÄ±nca, kor Ã§emberine sÃ¼rÃ¼ kapatÄ±nca ve ÅŸafaÄŸÄ± gÃ¶rÃ¼nce gelir. ÃœrÃ¼nlerin seviye kilidi ve sÄ±nÄ±rÄ±
-vardÄ±r. GerÃ§ek parayla satÄ±ÅŸ yoktur.
+Topladığın hurda ve kor özüyle atölye kademeleri, erken yükseltme, tamir takımı, kor bombası, renkli kor izi ve boya
+alınır. Kor özü Dev yakınca, kor çemberine sürü kapatınca ve şafağı görünce gelir. Ürünlerin seviye kilidi ve sınırı
+vardır. Gerçek parayla satış yoktur.
+Ürünler standart, nadir, altın ve efsane diye ayrılır; efsane parayla alınmaz, yalnız oyundaki bir başarıyla açılır.
 
 ## Kontroller
 
@@ -87,8 +88,9 @@ Gerçek oyuncuyla, sesle, oyun koluyla ve telefonda denenmedi.
 - `v0.9.0`: çölün kayaları ve sınır duvarı yeni modellerle çizilir; kumda kuru ot öbekleri var. Şafak kapanışında da görünürler.
 - `v0.10.0`: gerçek kayıt sesler: motor, lastik kayması, çarpma ve arkanda yanan kor izinin çıtırtısı.
 - `v0.11.0`: çölde telgraf hattı, çadırlı kamplar ve yanan ateşler, enkaz diplerinde variller, rüzgârla yuvarlanan otlar. Arena kenarında zeminin kararması düzeldi.
-- `v0.12.0`: market aÃ§Ä±ldÄ±: atÃ¶lye buraya taÅŸÄ±ndÄ±; erken yÃ¼kseltme, tamir takÄ±mÄ±, kor bombasÄ±, mavi, yeÅŸil ve mor kor izi, dÃ¶rt araÃ§ boyasÄ± eklendi. Yeni kaynak kor Ã¶zÃ¼; Ã¼rÃ¼nlerin seviye kilidi ve sÄ±nÄ±rÄ± var.
+- `v0.12.0`: market açıldı: atölye buraya taşındı; erken yükseltme, tamir takımı, kor bombası, mavi, yeşil ve mor kor izi, dört araç boyası eklendi. Yeni kaynak kor özü; ürünlerin seviye kilidi ve sınırı var.
 - `v0.12.1`: market kilit yazıları çöl seviyesini kendi adıyla söyler; İngilizcede tekil para adı düzeldi.
+- `v0.13.0`: market ürünleri standart, nadir, altın ve efsane diye ayrıldı; her kademenin kendi rozeti ve çerçevesi var. Mor kor şafağı görünce, Kademe laciverti kor kademesi 2 açılınca parasız alınır.
 
 ## Lisans
 
