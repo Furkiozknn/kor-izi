@@ -56,7 +56,7 @@
   .oy .isi i { display:block; height:100%; width:0; background:linear-gradient(90deg,#ffb347,#ff3a2a); }
   .oy .ety { font-size:11px; color:var(--ikinci); margin-top:2px; }
   .oy .ety.sicak { color:#ff6a4a; font-weight:800; }
-  #not { position:absolute; left:50%; top:24%; transform:translateX(-50%); font-weight:900; font-size:30px; letter-spacing:1px; text-shadow:0 2px 10px rgba(0,0,0,.8); opacity:0; transition:opacity .25s; white-space:nowrap; }
+  #not { position:absolute; left:50%; top:24%; transform:translateX(-50%); font-weight:900; font-size:30px; letter-spacing:1px; text-shadow:0 2px 10px rgba(0,0,0,.8); opacity:0; transition:opacity .25s; white-space:nowrap; } .ara #not, .bitis #not { visibility:hidden; }
   #not.on { opacity:1; }
   @media (max-width:640px) { #not { white-space:normal; width:calc(100vw - 32px); text-align:center; font-size:24px; } }   /* dar ekranda uzun yazı kesilmesin */
   #ok { position:absolute; width:0; height:0; }
@@ -101,6 +101,7 @@
   .dok.ara #dokun, .dok.ara #tDur, .dok.ara #olum, .dok.bitis #hud, .dok.bitis #dokun, .dok.bitis #tDur { visibility:hidden; }
   .dok.bitis #sonuc { padding-bottom:calc(66px + env(safe-area-inset-bottom, 0px)); }   /* altta paylaşma düğmesinin yeri */
   @media (max-height:480px) and (min-width:561px) {   /* yatay telefon: solda seçimler, sağda BAŞLA ve Market */
+    #not { white-space:normal; width:calc(100vw - 190px); text-align:center; font-size:22px; }   /* duraklat düğmesinin altına uzamasın */
     .dok #menu .kutu { display:grid; grid-template:auto minmax(0,1fr) / minmax(0,1fr) 176px; column-gap:16px; height:100%; } .dok #menu h1 { grid-column:1; min-height:34px; margin:0 0 4px; } .dok #menu .kay { grid-column:1; }
     .dok #mAlt { grid-column:2; grid-row:1 / span 2; flex-direction:column; align-items:stretch; justify-content:flex-end; } .dok #mAlt .btn { flex:none; } .dok #mAlt #basla { flex:none; min-height:64px; order:2; }
     .dok.bitis #sonuc { padding-bottom:calc(10px + env(safe-area-inset-bottom, 0px)); } .dok table.sonuc td { padding:3px 8px; }
@@ -162,10 +163,10 @@
 <div id="sayac"></div>
 <div id="err" role="alert"></div>
 <div id="tDur" title="Duraklat"><i></i><i></i></div>
-<script src="ceviri.js?v=0.15.0"></script>
-<script src="ortak.js?v=0.15.0"></script>
-<script src="sahne.js?v=0.15.0"></script>
-<script src="market.js?v=0.15.0"></script>
+<script src="ceviri.js?v=0.15.1"></script>
+<script src="ortak.js?v=0.15.1"></script>
+<script src="sahne.js?v=0.15.1"></script>
+<script src="market.js?v=0.15.1"></script>
 <script id="core">
 // ÇEKİRDEK: DOM yok. Araç fiziği (Kızıl Viraj'dan taşındı), kor izi, sürü, yükseltmeler. Sabit adım 1/60, belirlenimci.
 (function () {

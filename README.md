@@ -94,6 +94,7 @@ Android tablette denendi (Galaxy Tab A7). Gerçek oyuncuyla, oyun koluyla ve tel
 - `v0.14.0`: telefon ve tablet için yeni düzen: tuşlar büyük, FREN tuşu eklendi, iki parmak birden çalışır, devam edince üçten geri sayar. Yarıda bırakılan gecenin hurdası, kor özü ve rekoru kaydedilir. Müzik dosyası küçüldü, zayıf cihazda görüntü çözünürlüğü kendini ayarlar, İngilizcede kalan yazılar çevrildi.
 - `v0.14.1`: oyun uzun süre arkada bekleyip dönünce araba gölgesi ve far ışığı silinmez; en büyük yazı boyunda market başlığındaki sayı kapatma düğmesinin altında kalmaz.
 - `v0.15.0`: araç düşünce nedeni ve ne yapman gerektiği yazar. İlk gece bir yükseltmeye ve bir kor özüne yeter. Markette ürün alınca düğme yerinden oynamaz.
+- `v0.15.1`: duraklatınca, seviye seçerken ve gece bitince ipucu yazısı başlığın üstüne binmez; yan tutulan küçük telefonda duraklat düğmesinin altına girmez.
 
 ## Lisans
 

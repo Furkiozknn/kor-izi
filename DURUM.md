@@ -1,4 +1,4 @@
-# Kor İzi (18. Drift Kaçış) — durum (23 Ara 2026, v0.15.0)
+# Kor İzi (18. Drift Kaçış) — durum (23 Ara 2026, v0.15.1)
 
 Tek `index.html`, three.js 0.160 (`three/` klasörü). Üstten görünümlü araçla hayatta kalma: kay, arkanda kor izi bırak, sürüyü yak, şafağa (8 dakika) kadar dayan.
 
@@ -165,3 +165,6 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Üstten görünümlü ara
 
 ## v0.15.0 (23.12.2026)
 - Araç düşünce nedeni ve ne yapman gerektiği yazar. İlk gece bir yükseltmeye ve bir kor özüne yeter. Markette ürün alınca düğme yerinden oynamaz.
+
+## v0.15.1 (23.12.2026)
+- Duraklatınca, seviye seçerken ve gece bitince ipucu yazısı başlığın üstüne binmez; yan tutulan küçük telefonda duraklat düğmesinin altına girmez.
