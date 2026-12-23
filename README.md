@@ -77,6 +77,7 @@ Gerçek oyuncuyla, sesle, oyun koluyla ve telefonda denenmedi.
 - `v0.7.1`: dar telefon ekranında sağa dönüş ile KAY düğmesi üst üste binmez.
 - `v0.7.2`: dar telefon ekranında uzun yazılar kesilmez, iki satıra iner. three.js oyunun kendi klasöründen yüklenir; oyun başka bir siteye bağlı kalmadan açılır.
 - `v0.8.0`: kısa ara sahneler: ilk oyunda giriş, ilk Dev gelişi, şafak ve düşüş kapanışı. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.
+- `v0.9.0`: çölün kayaları ve sınır duvarı yeni modellerle çizilir; kumda kuru ot öbekleri var. Şafak kapanışında da görünürler.
 
 ## Lisans
 
@@ -89,3 +90,5 @@ Müzik: "Sketchbook 2024-08-21", Abstraction (Tallbeard Studios), [FREE Music Lo
 Enkaz modelleri: Kenney, [Car Kit](https://kenney-assets.itch.io/car-kit), CC0. Ayrıntı: `model/KAYNAK.txt`.
 
 Çöl modelleri: LowBitLab, [PSX Desert Canyon Sampler](https://lowbitlab.itch.io/free-psx-desert-canyon-sampler), CC0. Ayrıntı: `model/KAYNAK.txt`.
+
+Kaya ve kuru otlar: BOOM, [Poly Forest](https://boomstudio.itch.io/poly-forest), CC0. Ayrıntı: `model/KAYNAK.txt`.

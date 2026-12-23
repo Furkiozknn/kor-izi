@@ -1,4 +1,4 @@
-# Kor İzi (18. Drift Kaçış) — durum (18 Ara 2026)
+# Kor İzi (18. Drift Kaçış) — durum (23 Ara 2026, v0.9.0)
 
 Tek `index.html`, three.js 0.160 (`three/` klasörü). Üstten görünümlü araçla hayatta kalma: kay, arkanda kor izi bırak, sürüyü yak, şafağa (8 dakika) kadar dayan.
 
@@ -114,3 +114,10 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Üstten görünümlü ara
 
 ## v0.8.0 (23.12.2026)
 - Kısa ara sahneler: ilk oyunda giriş, ilk Dev gelişi, şafak ve düşüş kapanışı. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.
+
+## Kaya ve ot modelleri (v0.9.0, 23.12.2026)
+- `model/doga/` (BOOM, Poly Forest, CC0): rock-large, rock-small, grass-patch. `placeDoga` düz kayaların geometrisini değiştirir; kutu aynı kaldığı için yerler ve çarpışma değişmez. Yüklenmezse eski kayalar kalır.
+- Sınır duvarı 110 m'lik parçalara bölündü, görünmeyen parça çizilmez. Ölçüm (PC): 108 bin üçgen, 49 çizim, 60 kare/sn; öncesi 96 bin üçgen.
+
+## v0.9.0 (23.12.2026)
+- Çölün kayaları ve sınır duvarı yeni modellerle çizilir; kumda kuru ot öbekleri var. Şafak kapanışında da görünürler.

@@ -5,3 +5,8 @@ Lisans: CC0 (kamu malı)
 saguaro_tall_a, joshua_tree_medium, rock_arch_small (.glb): LowBitLab
 Paket: Free PSX Desert Canyon Sampler, https://lowbitlab.itch.io/free-psx-desert-canyon-sampler
 Lisans: CC0 (kamu malı)
+
+Kaya ve kuru ot (doga/): "Poly Forest", BOOM
+https://boomstudio.itch.io/poly-forest
+Lisans: CC0 (kamu malı)
+Dosyalar değiştirilmedi; renkler oyunda çölün paletine çevrilir.

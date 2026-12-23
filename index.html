@@ -137,9 +137,9 @@
 </div></div>
 <div id="dokun"><div id="tSol" style="left:16px">◀</div><div id="tSag" style="left:112px">▶</div><div id="tEl" style="right:112px">KAY</div><div id="tGaz" style="right:16px">GAZ</div></div>
 <div id="tDur" title="Duraklat"><i></i><i></i></div>
-<script src="ceviri.js?v=0.8.0"></script>
-<script src="ortak.js?v=0.8.0"></script>
-<script src="sahne.js?v=0.8.0"></script>
+<script src="ceviri.js?v=0.9.0"></script>
+<script src="ortak.js?v=0.9.0"></script>
+<script src="sahne.js?v=0.9.0"></script>
 <script id="core">
 // ÇEKİRDEK: DOM yok. Araç fiziği (Kızıl Viraj'dan taşındı), kor izi, sürü, yükseltmeler. Sabit adım 1/60, belirlenimci.
 (function () {
@@ -675,7 +675,7 @@ function petrolEngel(world, inst, rocks) {
 }
 let world = null;
 // enkaz modelleri: Kenney Car Kit (CC0, model/KAYNAK.txt); yüklenmezse kutu enkazlar kalır
-const MODEL = {}, COL_MODEL = {}; let modelMat = null, colMat = null;
+const MODEL = {}, COL_MODEL = {}, DOGA = {}; let modelMat = null, colMat = null;
 import('three/addons/loaders/GLTFLoader.js').then(async ({ GLTFLoader }) => {
   const L = new GLTFLoader();
   for (const n of ['sedan', 'van', 'truck', 'garbage-truck', 'debris-tire']) {
@@ -690,6 +690,13 @@ import('three/addons/loaders/GLTFLoader.js').then(async ({ GLTFLoader }) => {
     s.traverse(o => { if (!o.isMesh) return; if (!colMat) colMat = new THREE.MeshLambertMaterial({ map: o.material.map, side: THREE.DoubleSide, alphaTest: 0.5 }); const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); COL_MODEL[n] = g; });
   }
   if (world) placeCol();
+  // kaya ve kuru ot: BOOM, Poly Forest (CC0, model/KAYNAK.txt); renk paletten gelir, yüklenmezse düz kayalar kalır
+  for (const n of ['rock-large', 'rock-small', 'grass-patch']) {
+    const s = (await L.loadAsync('model/doga/' + n + '.glb')).scene; s.updateMatrixWorld(true);
+    s.traverse(o => { if (!o.isMesh) return; let g = o.geometry.clone().applyMatrix4(o.matrixWorld); if (g.index) g = g.toNonIndexed(); for (const k of Object.keys(g.attributes)) if (k !== 'position') g.deleteAttribute(k);
+      g.computeBoundingBox(); const b = g.boundingBox, c = b.getCenter(new THREE.Vector3()), q = b.getSize(new THREE.Vector3()); g.translate(-c.x, -c.y, -c.z).scale(1.9 / q.x, 1.9 / q.y, 1.9 / q.z); g.computeVertexNormals(); g.computeBoundingSphere(); DOGA[n] = g; });
+  }
+  if (world) placeDoga();
 }).catch(e => console.log('enkaz modeli yok: ' + e));
 function placeCol() {
   if (!world.sus || !COL_MODEL.rock_arch_small || world.colMu) return; world.colMu = true;
@@ -698,6 +705,10 @@ function placeCol() {
   if (world.kaktus) { world.kaktus.visible = false; koy('saguaro_tall_a', sus.slice(0, 46).map(p => [p[0], 0, p[2], p[3], 0.5 + p[4] * 0.35])); koy('joshua_tree_medium', sus.slice(46).map(p => [p[0], 0, p[2], p[3], 0.7 + p[4] * 0.5])); }
   else koy('joshua_tree_medium', sus.slice(0, 26).map(p => [p[0], 0, p[2], p[3], 0.6 + p[4] * 0.4]));
   koy('rock_arch_small', [[-0.55, -1], [0.3, -1], [0.85, 1], [-0.25, 1]].flatMap(([a, y], i) => [[a * A, -0.3, y * (A + 10), i * 0.3, 3.2 + (i % 2)], [y * (A + 10), -0.3, a * A, 1.57 + i * 0.3, 3.2 + (i % 2)]]));
+}
+function placeDoga() {   // kutusu eski düz kayayla aynı: yerler ve çarpışma değişmez
+  if (!world.doga || !DOGA['grass-patch']) return;
+  for (const [m, n] of world.doga) { m.geometry.dispose(); m.geometry = DOGA[n]; m.userData.ortak = true; m.computeBoundingSphere(); } world.doga = null;
 }
 function placeWrecks() {
   if (!world.wrecks || !MODEL['debris-tire'] || world.modelli) return; world.modelli = true; for (const m of world.boxes) m.visible = false;
@@ -714,26 +725,30 @@ function buildWorld(g) {
   world = new THREE.Group(); const rnd = C.mulberry32(77);
   const inst = (geo, mat, list, fn) => { const m = new THREE.InstancedMesh(flatGeo(geo), mat, list.length), o = new THREE.Object3D(); list.forEach((p, i) => { fn(o, p, i); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); world.add(m); return m; };
   const rocks = g.rocks.filter(r => r.kind === 0), wrecks = g.rocks.filter(r => r.kind === 1);
+  world.doga = [];
   const petrol = g.saha.id === 'petrol'; sahaRengi(petrol); if (petrol) petrolEngel(world, inst, rocks); else {
-  inst(new THREE.DodecahedronGeometry(1, 0), toon(PAL.kaya), rocks, (o, r) => { o.position.set(r.x, r.r * 0.35, r.z); o.scale.set(r.r * 1.05, r.r * 0.8, r.r); o.rotation.set(rnd() * 0.4, rnd() * 6, 0); });
-  inst(new THREE.DodecahedronGeometry(1, 0), toon(PAL.kaya2), rocks, (o, r) => { o.position.set(r.x + r.r * 0.5, r.r * 0.2, r.z - r.r * 0.4); o.scale.setScalar(r.r * 0.45); o.rotation.y = rnd() * 6; }); }
+  world.doga.push([inst(new THREE.DodecahedronGeometry(1, 0), toon(PAL.kaya), rocks, (o, r) => { o.position.set(r.x, r.r * 0.35, r.z); o.scale.set(r.r * 1.05, r.r * 0.8, r.r); o.rotation.set(rnd() * 0.4, rnd() * 6, 0); }), 'rock-large']);
+  world.doga.push([inst(new THREE.DodecahedronGeometry(1, 0), toon(PAL.kaya2), rocks, (o, r) => { o.position.set(r.x + r.r * 0.5, r.r * 0.2, r.z - r.r * 0.4); o.scale.setScalar(r.r * 0.45); o.rotation.y = rnd() * 6; }), 'rock-small']); }
   // enkaz: devrik, paslı araç gövdesi
   world.wrecks = wrecks; world.boxes = [];
   world.boxes.push(inst(new THREE.BoxGeometry(2, 1, 1), toon(PAL.enkaz), wrecks, (o, r) => { o.position.set(r.x, r.r * 0.32, r.z); o.scale.set(r.r * 1.9, r.r * 0.62, r.r * 0.95); o.rotation.set(0, rnd() * 6, (rnd() - 0.5) * 0.5); }));
   world.boxes.push(inst(new THREE.BoxGeometry(1, 1, 1), toon(0x3d2a2e), wrecks, (o, r) => { o.position.set(r.x, r.r * 0.75, r.z); o.scale.set(r.r * 1.1, r.r * 0.45, r.r * 0.85); o.rotation.y = rnd() * 6; }));
   // sınır: alçak kaya duvarı ve kazıklar
   const edge = []; for (let s = -A; s <= A; s += 5.5) for (const [x, z] of [[s, -A - 3], [s, A + 3], [-A - 3, s], [A + 3, s]]) edge.push([x + (rnd() - 0.5) * 2, z + (rnd() - 0.5) * 2, rnd()]);
-  inst(new THREE.DodecahedronGeometry(1, 0), toon(PAL.kaya), edge, (o, p) => { const s = 3 + p[2] * 3.5; o.position.set(p[0], s * 0.4, p[1]); o.scale.set(s, s * 0.9, s); o.rotation.y = p[2] * 9; });
+  const parca = {}; for (const p of edge) { const k = Math.floor(p[0] / 110) + '_' + Math.floor(p[1] / 110); (parca[k] = parca[k] || []).push(p); }   // görünmeyen duvar parçası çizilmez
+  const kenarMat = toon(PAL.kaya); for (const k in parca) world.doga.push([inst(new THREE.DodecahedronGeometry(1, 0), kenarMat, parca[k], (o, p) => { const s = 3 + p[2] * 3.5; o.position.set(p[0], s * 0.4, p[1]); o.scale.set(s, s * 0.9, s); o.rotation.y = p[2] * 9; }), 'rock-small']);
   // süs: kuru çalı, kemik, kaktüs (çarpışmasız)
   const deco = []; for (let k = 0; k < 520; k++) deco.push([(rnd() * 2 - 1) * A, (rnd() * 2 - 1) * A, rnd()]);
-  inst(new THREE.IcosahedronGeometry(0.7, 0), toon(0x4f3d3a), deco.slice(0, 300), (o, p) => { const s = 0.5 + p[2]; o.position.set(p[0], 0.25 * s, p[1]); o.scale.set(s * 1.3, s * 0.6, s); });
+  const cali = (o, p) => { const s = 0.5 + p[2]; o.position.set(p[0], 0.25 * s, p[1]); o.rotation.y = 0; o.scale.set(s * 1.3, s * 0.6, s); };
+  inst(new THREE.IcosahedronGeometry(0.7, 0), toon(0x4f3d3a), deco.slice(0, 130), cali);
+  world.doga.push([inst(new THREE.IcosahedronGeometry(0.7, 0), toon(0x9c7d5c), deco.slice(130, 300), (o, p, i) => { const q = deco[130 + (i / 3 | 0)], s = 1.0 + p[2] * 0.9, a = i * 2.1; o.position.set(q[0] + Math.cos(a) * 0.9, 0.5 * s, q[1] + Math.sin(a) * 0.9); o.rotation.y = p[2] * 90; o.scale.set(s, s * 0.75, s); }), 'grass-patch']);
   world.sus = deco.slice(300, 380); const dik = inst(new THREE.CylinderGeometry(0.35, 0.45, 3, 6), toon(petrol ? PAL.petrol.serit : 0x3f5a4a), deco.slice(300, 380), (o, p) => { const s = 0.7 + p[2] * 0.8; o.position.set(p[0], petrol ? 0.55 : 1.5 * s, p[1]); if (petrol) o.scale.set(1.5, 0.37, 1.5); else o.scale.setScalar(s); });   // kaktüs / varil
   if (!petrol) world.kaktus = dik;
   inst(new THREE.BoxGeometry(1.4, 0.18, 0.18), toon(0xcfc2b0), deco.slice(380), (o, p) => { o.position.set(p[0], 0.1, p[1]); o.rotation.y = p[2] * 7; });
   // uzak tepeler
   const far = []; for (let k = 0; k < 40; k++) { const a = k / 40 * 6.283, r = A + 120 + rnd() * 80; far.push([Math.cos(a) * r, Math.sin(a) * r, rnd()]); }
   inst(new THREE.ConeGeometry(1, 1, 5), toon(0x2a2036), far, (o, p) => { const s = 40 + p[2] * 50; o.position.set(p[0], s * 0.3, p[1]); o.scale.set(s * 1.5, s * 0.6, s * 1.2); });
-  scene.add(world); placeWrecks(); placeCol();
+  scene.add(world); placeWrecks(); placeCol(); placeDoga();
 }
 
 // ---------- araç modeli ----------
@@ -1310,7 +1325,7 @@ $('devam').onclick = () => pause(false); $('yeniden').onclick = () => startGame(
 $('sonYeni').onclick = () => startGame(); $('sonMenu').onclick = () => toMenu();
 refreshMenu(); requestAnimationFrame(frame);
 // dil, ses seviyesi, paylaşma
-Ortak.kur({ adres: 'https://furkiozknn.github.io/kor-izi/', kaynak: ['Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0', 'Kenney · Car Kit · kenney-assets.itch.io · CC0', 'LowBitLab · PSX Desert Canyon Sampler · lowbitlab.itch.io · CC0'], menude: () => state === 'menu' || state === 'pause', ust: () => state === 'pause' ? 104 : 0,
+Ortak.kur({ adres: 'https://furkiozknn.github.io/kor-izi/', kaynak: ['Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0', 'Kenney · Car Kit · kenney-assets.itch.io · CC0', 'LowBitLab · PSX Desert Canyon Sampler · lowbitlab.itch.io · CC0', 'BOOM · Poly Forest · boomstudio.itch.io · CC0'], menude: () => state === 'menu' || state === 'pause', ust: () => state === 'pause' ? 104 : 0,
   paylas: () => state !== 'result' || !game ? '' : game.t >= C.WIN_T ? `Kor İzi'nde şafağı gördüm, ${game.kills} düşman yaktım. Sen görebilir misin?` : `Kor İzi'nde ${C.fmtTime(game.t)} dayandım, ${game.kills} düşman yaktım. Sen şafağı görür müsün?` });
 </script>
 </body>
