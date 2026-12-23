@@ -145,7 +145,7 @@ const run = (g, sec, inpFn, pick) => { const by = { iz: 0, ezme: 0 }; for (let i
 {
   const g = new C.Game({ cars: [0], seed: 5, kurtar: 1, bomba: 1, erken: true }), c = g.cars[0]; ok(g.choice && g.choice.length === 3 && g.level === 1, 'erken yükseltme gelmedi'); ok(g.choose(0) && !g.choice, 'erken seçim');
   const i = g.spawn(0, c.x + 6, c.z), u = g.spawn(0, c.x + 60, c.z); ok(g.bombaAt(0) && !g.bombaAt(0), 'bomba bir kez atılmalı'); g.step([]); ok(g.events.some(e => e.bomba), 'bomba olayı gelmedi'); ok(!g.f.alive[i] && g.f.hp[u] > 0, 'bomba alanı yanlış');
-  g.hitCar(c, 1e4, 'iz'); ok(c.alive && Math.abs(c.hp - c.maxHp * 0.4) < 1e-6 && g.events.some(e => e.t === 'kurtar'), 'tamir takımı kurtarmadı'); g.hitCar(c, 1e4, 'iz'); ok(!c.alive, 'ikinci kez kurtardı');
+  g.hitCar(c, 1e4, 'iz'); ok(c.alive && Math.abs(c.hp - c.maxHp * 0.4) < 1e-6 && g.events.some(e => e.t === 'kurtar'), 'tamir takımı kurtarmadı'); g.hitCar(c, 1e4, 'iz'); ok(g.neden === 'iz', 'ölüm nedeni tutulmadı: ' + g.neden); ok(!c.alive, 'ikinci kez kurtardı');
   ok(new C.Game({ cars: [0], seed: 5 }).bombaAt(0) === false, 'marketsiz bomba'); console.log('market: kurtarma, bomba, erken yükseltme');
 }
 console.log(`${fails === 0 ? 'TÜM TESTLER GEÇTİ' : fails + ' HATA'}  (${((Date.now() - t0) / 1000).toFixed(1)} sn)`);

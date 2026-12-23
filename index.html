@@ -154,7 +154,7 @@
 </div></div>
 <div class="ekran" id="sonuc"><div class="kutu" style="max-width:480px">
   <h2 id="sonBas">ŞAFAK SÖKTÜ</h2>
-  <div class="ipucu" id="sonAlt"></div>
+  <div class="ipucu" id="sonAlt"></div><div class="ipucu" id="sonNeden"></div>
   <table class="sonuc" id="sonTab"></table>
   <div class="altsira"><button class="btn" id="sonYeni">Yeniden (R)</button><button class="btn ikincil" id="sonMarket">Market</button><button class="btn ikincil" id="sonMenu">Menü (Esc)</button></div>
 </div></div>
@@ -162,10 +162,10 @@
 <div id="sayac"></div>
 <div id="err" role="alert"></div>
 <div id="tDur" title="Duraklat"><i></i><i></i></div>
-<script src="ceviri.js?v=0.14.1"></script>
-<script src="ortak.js?v=0.14.1"></script>
-<script src="sahne.js?v=0.14.1"></script>
-<script src="market.js?v=0.14.1"></script>
+<script src="ceviri.js?v=0.15.0"></script>
+<script src="ortak.js?v=0.15.0"></script>
+<script src="sahne.js?v=0.15.0"></script>
+<script src="market.js?v=0.15.0"></script>
 <script id="core">
 // ÇEKİRDEK: DOM yok. Araç fiziği (Kızıl Viraj'dan taşındı), kor izi, sürü, yükseltmeler. Sabit adım 1/60, belirlenimci.
 (function () {
@@ -437,7 +437,7 @@ Game.prototype.hitCar = function (c, dmg, why) {
     this.kurtar--; c.hp = c.maxHp * 0.4; c.dmgT = 2; const f = this.f; for (let i = 0; i < this.NF; i++) { if (!f.alive[i]) continue; const dx = f.x[i] - c.x, dz = f.z[i] - c.z, e = Math.hypot(dx, dz) || 1; if (e < 14) { f.x[i] += dx / e * (14 - e); f.z[i] += dz / e * (14 - e); } }
     this.ev({ t: 'kurtar', car: c.idx }); return;
   }
-  if (c.hp <= 0 && c.alive) { c.alive = false; c.hp = 0; this.ev({ t: 'wreck', car: c.idx }); }
+  if (c.hp <= 0 && c.alive) { c.alive = false; c.hp = 0; this.neden = why; this.ev({ t: 'wreck', car: c.idx }); }
 };
 Game.prototype.carPost = function (c) {
   c.dmgT -= DT; if (c.burstT > 0) c.burstT -= DT;
@@ -1131,7 +1131,7 @@ function startGame(o) {
 }
 window.__start = startGame;
 function bombaGoster() { const v = game.bomba > 0; $('dokun').classList.toggle('bom', v); $('hazir').textContent = v ? 'F · KOR BOMBASI HAZIR' : ''; }
-function bombaAt() { if (state !== 'play' || !game) return; const i = game.cars[0].alive ? 0 : 1; if (!game.bombaAt(i)) return; Market.kullan('bomba'); bombaGoster(); }
+function bombaAt() { if (state !== 'play' || !game) return; const i = game.cars[0].alive ? 0 : 1; if (!game.bombaAt(i)) return; Market.kullan('bomba', true); bombaGoster(); }
 function show(id) { for (const e of ['menu', 'durak', 'secim', 'sonuc']) $(e).classList.toggle('on', e === id); document.body.classList.toggle('bitis', id === 'sonuc'); document.body.classList.toggle('ara', id === 'durak' || id === 'secim'); fitScreens(); }
 let sayimT = 0, durDonus = '';
 function pause(on) {   // devam deyince üçten geri sayar; yükseltme seçerken durdurulduysa seçime döner
@@ -1176,7 +1176,7 @@ function onEvents() {
     else if (e.t === 'ring') { ringBurst(e); shake = Math.max(shake, 0.35 + Math.min(0.5, e.n * 0.02)); runStats.cember = (runStats.cember || 0) + 1; if (e.n >= 5 && !e.bomba) runStats.halka++; note(e.bomba ? 'KOR BOMBASI! ' + e.n + ' yandı' : e.n ? 'KOR ÇEMBERİ! ' + e.n + ' yandı' : 'KOR ÇEMBERİ', '#ffd27a', 1.8); if (AC) { noise(0.9, 900, 0.55); tone(60, 0.7, 'sine', 0.45, 0, 30); tone(330, 0.5, 'triangle', 0.18, 0.05, 990); } }
     else if (e.t === 'petrol') { save.petrolGor = 1; const c = game.cars[0], d = Math.hypot(e.x - c.x, e.z - c.z); if (d < 60) { shake = Math.max(shake, 0.22); for (let k = 0; k < 14; k++) { const a = R() * 6.283, q = R() * e.r; fire.emit(e.x + Math.cos(a) * q, 0.3, e.z + Math.sin(a) * q, Math.cos(a) * 3, 6 + R() * 8, Math.sin(a) * 3, 0.6 + R() * 0.4, 1.2, COL.kor2, 0.9, -0.2); } if (AC && popT <= 0.02) { popT = 0.08; noise(0.6, 420, 0.4); tone(75, 0.45, 'sine', 0.3, 0, 38); } } }
     else if (e.t === 'wreck') { shake = 1; note((players > 1 ? (e.car + 1) + '. OYUNCU ' : 'ARAÇ ') + 'DÜŞTÜ', '#ff5a4a', 2.5); if (AC) { noise(0.8, 400, carpma(0.9) ? 0.4 : 0.6); tone(50, 0.8, 'sawtooth', 0.3, 0, 25); } const c = game.cars[e.car]; for (let k = 0; k < 40; k++) { dust.emit(c.x, 1, c.z, (R() - 0.5) * 7, 2 + R() * 4, (R() - 0.5) * 7, 2, 2.6, COL.kul, 0.8, 1.5); fire.emit(c.x, 1, c.z, (R() - 0.5) * 8, 3 + R() * 6, (R() - 0.5) * 8, 0.9, 0.5, COL.kor2, 1, 0); } }
-    else if (e.t === 'kurtar') { Market.kullan('tamir'); shake = 0.6; note('TAMİR TAKIMI: araç yeniden ayakta!', '#8fe39a', 2.4); if (AC) { noise(0.4, 1400, 0.3, 'bandpass'); tone(330, 0.2, 'square', 0.12); tone(494, 0.3, 'square', 0.12, 0.12); } }
+    else if (e.t === 'kurtar') { Market.kullan('tamir', true); shake = 0.6; note('TAMİR TAKIMI: araç yeniden ayakta!', '#8fe39a', 2.4); if (AC) { noise(0.4, 1400, 0.3, 'bandpass'); tone(330, 0.2, 'square', 0.12); tone(494, 0.3, 'square', 0.12, 0.12); } }
     else if (e.t === 'kulyutan') { note('KÜLYUTAN: kora dayanıklı, izini söndürür — EZ!', '#7fe0ff', 3.2); if (AC) tone(130, 0.6, 'square', 0.12, 0, 90); }
     else if (e.t === 'boss' && e.i >= 0 && players === 1 && Sahne.ilk('kor-izi', 'dev')) devSahnesi(e.i);
     else if (e.t === 'boss') { note('DEV GELİYOR!', '#ff5a4a', 3); shake = 0.6; if (AC) { tone(55, 1.4, 'sawtooth', 0.3, 0, 45); tone(82, 1.4, 'sawtooth', 0.2, 0.1, 70); } }
@@ -1186,15 +1186,17 @@ function onEvents() {
     else if (e.t === 'win' || e.t === 'lose') { const g = game; setTimeout(() => { if (game === g) kapanis(e.t === 'win'); }, e.t === 'win' ? 600 : 1500); }   // bu arada yeniden başlatıldıysa eski gecenin sonu gelmez
   }
 }
+const NEDEN = { pence: 'Sürü üstüne üşüştü. Yavaşlayınca yakalarlar, hızını koru.', carpma: 'İri bir düşmana tosladın. Onu korla yak, üstüne sürme.', kaya: 'Kayaya çarptın. Kaymaya başlamadan önüne bak.', duvar: 'Saha kenarına çarptın. Kenarda dönüş için yer bırak.', patlak: 'Lastiğin kendi korunun üstünde patladı. Sıcak izinden uzak dur.' };
 function showResult(won) {
   if (state === 'menu') return; state = 'result'; engOff(); const v = game.verildi || [0, 0];   // yarıda bırakırken önceden yazılan pay
-  const winB = Math.round(300 * C.kademeScrap(game.kad)), earned = Math.round(game.scrap) + (won ? winB : 0), before = save.hurda - v[0]; let yeniKad = false;
-  if (won) { if (game.kad > save.enKad) save.enKad = game.kad; if (game.kad === save.kadAcik && save.kadAcik < C.KADEME_MAX) { save.kadAcik++; save.kad = save.kadAcik; yeniKad = true; } } const sv = Market.seviye(), oz = ozu() + (won ? 5 + game.kad : 0); save.oz += oz - v[1]; save.hurda += earned - v[0]; save.cuzdan += earned - v[0]; game.kapandi = true;
+  const winB = Math.round(300 * C.kademeScrap(game.kad)), before = save.hurda - v[0], pay = !save.ilkPay && game.t > 20; let earned = Math.round(game.scrap) + (won ? winB : 0), yeniKad = false;
+  const ilkEk = pay && Math.max(0, 100 - save.cuzdan + v[0] - earned); if (pay) { save.ilkPay = 1; earned += ilkEk; }   // ilk gece en az bir yükseltmeye ve bir kor özüne yeter
+  if (won) { if (game.kad > save.enKad) save.enKad = game.kad; if (game.kad === save.kadAcik && save.kadAcik < C.KADEME_MAX) { save.kadAcik++; save.kad = save.kadAcik; yeniKad = true; } } const sv = Market.seviye(), oz = Math.max(ozu() + (won ? 5 + game.kad : 0), pay ? 1 : 0); save.oz += oz - v[1]; save.hurda += earned - v[0]; save.cuzdan += earned - v[0]; game.kapandi = true;
   const newly = C.CARS.filter((c, i) => before < c.acil && save.hurda >= c.acil).map(c => c.ad);
   if (game.t > save.enUzun) save.enUzun = game.t; if (game.kills > save.enCok) save.enCok = game.kills; if (won) save.sabah++; persist();
   $('sonBas').textContent = won ? (game.kad ? 'KADEME ' + game.kad + ' ŞAFAĞI' : 'ŞAFAK SÖKTÜ') : 'ARAÇ DÜŞTÜ'; $('sonBas').style.color = won ? 'var(--kor)' : 'var(--kirmizi)';
-  $('sonAlt').textContent = won ? 'Sürü güneşle küle döndü. Hayatta kaldın.' : 'Şafağa ' + C.fmtTime(C.WIN_T - game.t) + ' kalmıştı.';
-  const rows = [['Dayanılan süre', C.fmtTime(game.t)], ['Yakılan', game.kills + ' (kor ' + runStats.iz + ', ezme ' + runStats.ezme + ')'], ['Seviye', game.level], ['Lastik patlağı', runStats.patlak], ['Kor kademesi', game.kad ? game.kad + ' (sürü canı +%' + Math.round((C.kademeHp(game.kad) - 1) * 100) + ')' : 'yok'], ['Kazanılan hurda', '+' + earned + (won ? ' (şafak +' + winB + ')' : '')], ['Kazanılan kor özü', '+' + oz], ['Cüzdan (market)', save.cuzdan]];
+  $('sonAlt').textContent = won ? 'Sürü güneşle küle döndü. Hayatta kaldın.' : 'Şafağa ' + C.fmtTime(C.WIN_T - game.t) + ' kalmıştı.'; $('sonNeden').textContent = !won && NEDEN[game.neden] || '';
+  const rows = [['Dayanılan süre', C.fmtTime(game.t)], ['Yakılan', game.kills + ' (kor ' + runStats.iz + ', ezme ' + runStats.ezme + ')'], ['Seviye', game.level], ['Lastik patlağı', runStats.patlak], ['Kor kademesi', game.kad ? game.kad + ' (sürü canı +%' + Math.round((C.kademeHp(game.kad) - 1) * 100) + ')' : 'yok'], ['Kazanılan hurda', '+' + earned + (won ? ' (şafak +' + winB + ')' : ilkEk ? ' (ilk gece payı)' : '')], ['Kazanılan kor özü', '+' + oz], ['Cüzdan (market)', save.cuzdan]];
   if (Market.seviye() > sv) rows.push(['Yeni çöl seviyesi', Market.seviye()]);
   if (newly.length) rows.push(['Yeni araç', newly.map(a => `<span>${a}</span>`).join(', ')]);
   if (yeniKad) rows.push(['Yeni kademe açıldı', save.kadAcik + ' · sürü daha güçlü, hurda daha bol']);
