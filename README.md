@@ -92,6 +92,7 @@ Android tablette denendi (Galaxy Tab A7). Gerçek oyuncuyla, oyun koluyla ve tel
 - `v0.12.1`: market kilit yazıları çöl seviyesini kendi adıyla söyler; İngilizcede tekil para adı düzeldi.
 - `v0.13.0`: market ürünleri standart, nadir, altın ve efsane diye ayrıldı; her kademenin kendi rozeti ve çerçevesi var. Mor kor şafağı görünce, Kademe laciverti kor kademesi 2 açılınca parasız alınır.
 - `v0.14.0`: telefon ve tablet için yeni düzen: tuşlar büyük, FREN tuşu eklendi, iki parmak birden çalışır, devam edince üçten geri sayar. Yarıda bırakılan gecenin hurdası, kor özü ve rekoru kaydedilir. Müzik dosyası küçüldü, zayıf cihazda görüntü çözünürlüğü kendini ayarlar, İngilizcede kalan yazılar çevrildi.
+- `v0.14.1`: oyun uzun süre arkada bekleyip dönünce araba gölgesi ve far ışığı silinmez; en büyük yazı boyunda market başlığındaki sayı kapatma düğmesinin altında kalmaz.
 
 ## Lisans
 

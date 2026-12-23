@@ -162,10 +162,10 @@
 <div id="sayac"></div>
 <div id="err" role="alert"></div>
 <div id="tDur" title="Duraklat"><i></i><i></i></div>
-<script src="ceviri.js?v=0.14.0"></script>
-<script src="ortak.js?v=0.14.0"></script>
-<script src="sahne.js?v=0.14.0"></script>
-<script src="market.js?v=0.14.0"></script>
+<script src="ceviri.js?v=0.14.1"></script>
+<script src="ortak.js?v=0.14.1"></script>
+<script src="sahne.js?v=0.14.1"></script>
+<script src="market.js?v=0.14.1"></script>
 <script id="core">
 // ÇEKİRDEK: DOM yok. Araç fiziği (Kızıl Viraj'dan taşındı), kor izi, sürü, yükseltmeler. Sabit adım 1/60, belirlenimci.
 (function () {
@@ -852,8 +852,8 @@ function buildWorld(g) {
 }
 
 // ---------- araç modeli ----------
-const shadowMat = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'), gr = x.createRadialGradient(32, 32, 4, 32, 32, 32); gr.addColorStop(0, 'rgba(8,4,12,0.7)'); gr.addColorStop(1, 'rgba(8,4,12,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }); })();
-const beamMat = (() => { const cv = document.createElement('canvas'); cv.width = 64; cv.height = 128; const x = cv.getContext('2d'), gr = x.createLinearGradient(0, 128, 0, 0); gr.addColorStop(0, 'rgba(255,225,170,0.55)'); gr.addColorStop(1, 'rgba(255,225,170,0)'); x.fillStyle = gr; x.beginPath(); x.moveTo(26, 128); x.lineTo(38, 128); x.lineTo(64, 0); x.lineTo(0, 0); x.fill(); return new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }); })();
+const shadowMat = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d', { willReadFrequently: true }), gr = x.createRadialGradient(32, 32, 4, 32, 32, 32); gr.addColorStop(0, 'rgba(8,4,12,0.7)'); gr.addColorStop(1, 'rgba(8,4,12,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }); })();
+const beamMat = (() => { const cv = document.createElement('canvas'); cv.width = 64; cv.height = 128; const x = cv.getContext('2d', { willReadFrequently: true }), gr = x.createLinearGradient(0, 128, 0, 0); gr.addColorStop(0, 'rgba(255,225,170,0.55)'); gr.addColorStop(1, 'rgba(255,225,170,0)'); x.fillStyle = gr; x.beginPath(); x.moveTo(26, 128); x.lineTo(38, 128); x.lineTo(64, 0); x.lineTo(0, 0); x.fill(); return new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }); })();
 function makeCar(type, color) {
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
   const d = [{ L: 3.6, W: 1.85, H: 0.7, cab: [1.6, 0.6, -0.2], cw: 0.88 }, { L: 3.9, W: 1.75, H: 0.55, cab: [1.5, 0.5, -0.4], cw: 0.82 }, { L: 4.6, W: 2.1, H: 0.85, cab: [1.9, 0.62, -0.5], cw: 0.86 }][type];
