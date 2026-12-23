@@ -151,3 +151,11 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Üstten görünümlü ara
 
 ## v0.14.0 (23.12.2026)
 - Telefon ve tablet için yeni düzen: tuşlar büyük, FREN tuşu eklendi, iki parmak birden çalışır, devam edince üçten geri sayar. Yarıda bırakılan gecenin hurdası, kor özü ve rekoru kaydedilir. Müzik dosyası küçüldü, zayıf cihazda görüntü çözünürlüğü kendini ayarlar, İngilizcede kalan yazılar çevrildi.
+
+## Android paketi (23.12.2026)
+- Paket adı `io.github.furkiozknn.korizi`, v0.14.0, sürüm kodu 1. Kaynak bu deponun dışında, `D:\Claude Code\android` klasöründe; oyun dosyaları buradan kopyalanır. Kancalar: `Ortak.geri()`, `Ortak.oyunda`, `window.GIZLILIK`, `__durum()`, `__ses()`.
+- Tablet (Galaxy Tab A7, Android 12) denemesi 37/37; imzalı paket aynı tablette kuruldu, hatasız açıldı. 20 dakikada 54-60 kare, 29 derece, bellek 130 MB, dışarı giden istek yok.
+- Hız: `#gren` katmanı `#vin` içine alındı, ikisi ayrı katmanken tablette 3 kare gidiyordu.
+- Boyut: APK 2,6 MB, AAB 3,2 MB, kurulu 2,7 MB. Web paketi 2,9 MB'den 1,7 MB'ye indi (`muzik` yeniden sıkıştırıldı).
+- Hedef yaş 13: yanan sürü yüzünden çocuk kümesine alınmadı.
+- Elde denenemeyen: gelen arama, dar ve çentikli gerçek telefon, kulaklık çıkınca ses.
