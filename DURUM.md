@@ -1,4 +1,4 @@
-# Kor İzi (18. Drift Kaçış) — durum (23 Ara 2026, v0.13.0)
+# Kor İzi (18. Drift Kaçış) — durum (23 Ara 2026, v0.14.0)
 
 Tek `index.html`, three.js 0.160 (`three/` klasörü). Üstten görünümlü araçla hayatta kalma: kay, arkanda kor izi bırak, sürüyü yak, şafağa (8 dakika) kadar dayan.
 
@@ -148,3 +148,6 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Üstten görünümlü ara
 
 ## v0.13.0 (23.12.2026)
 - Market ürünleri standart, nadir, altın ve efsane diye ayrıldı; her kademenin kendi rozeti ve çerçevesi var. Mor kor şafağı görünce, Kademe laciverti kor kademesi 2 açılınca parasız alınır.
+
+## v0.14.0 (23.12.2026)
+- Telefon ve tablet için yeni düzen: tuşlar büyük, FREN tuşu eklendi, iki parmak birden çalışır, devam edince üçten geri sayar. Yarıda bırakılan gecenin hurdası, kor özü ve rekoru kaydedilir. Müzik dosyası küçüldü, zayıf cihazda görüntü çözünürlüğü kendini ayarlar, İngilizcede kalan yazılar çevrildi.

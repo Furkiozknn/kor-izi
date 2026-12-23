@@ -46,7 +46,7 @@ vardır. Gerçek parayla satış yoktur.
 | Kor bombası (marketten alındıysa) | F | F |
 | Duraklat | Esc | |
 
-Oyun kolu ve dokunmatik düğmeler de var (gerçek cihazla denenmedi).
+Dokunmatik düğmeler ve oyun kolu da var; oyun kolu gerçek cihazla denenmedi.
 
 ## Yerelde çalıştırma
 
@@ -67,7 +67,7 @@ Testler: `node test/core.test.mjs`
 
 Prototip. Tek arena var. Atölye yaklaşık 45 dakikada doluyor, sonrası için hedef yok. Tuş atama ve çevrimiçi yok.
 Kalabalık sürüde (150+ düşman) kare hızı düşebilir; oyun o zaman çözünürlüğü kendiliğinden azaltır.
-Gerçek oyuncuyla, sesle, oyun koluyla ve telefonda denenmedi.
+Android tablette denendi (Galaxy Tab A7). Gerçek oyuncuyla, oyun koluyla ve telefonda denenmedi.
 
 ## Sürüm
 
@@ -91,6 +91,7 @@ Gerçek oyuncuyla, sesle, oyun koluyla ve telefonda denenmedi.
 - `v0.12.0`: market açıldı: atölye buraya taşındı; erken yükseltme, tamir takımı, kor bombası, mavi, yeşil ve mor kor izi, dört araç boyası eklendi. Yeni kaynak kor özü; ürünlerin seviye kilidi ve sınırı var.
 - `v0.12.1`: market kilit yazıları çöl seviyesini kendi adıyla söyler; İngilizcede tekil para adı düzeldi.
 - `v0.13.0`: market ürünleri standart, nadir, altın ve efsane diye ayrıldı; her kademenin kendi rozeti ve çerçevesi var. Mor kor şafağı görünce, Kademe laciverti kor kademesi 2 açılınca parasız alınır.
+- `v0.14.0`: telefon ve tablet için yeni düzen: tuşlar büyük, FREN tuşu eklendi, iki parmak birden çalışır, devam edince üçten geri sayar. Yarıda bırakılan gecenin hurdası, kor özü ve rekoru kaydedilir. Müzik dosyası küçüldü, zayıf cihazda görüntü çözünürlüğü kendini ayarlar, İngilizcede kalan yazılar çevrildi.
 
 ## Lisans
 
