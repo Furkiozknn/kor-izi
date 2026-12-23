@@ -46,7 +46,7 @@ Oyun kolu ve dokunmatik düğmeler de var (gerçek cihazla denenmedi).
 python -m http.server 8104 --bind 127.0.0.1
 ```
 
-Sonra tarayıcıda `http://127.0.0.1:8104/` adresini aç. three.js CDN'den yüklenir, internet gerekir.
+Sonra tarayıcıda `http://127.0.0.1:8104/` adresini aç. three.js `three/` klasöründedir, internet gerekmez.
 Testler: `node test/core.test.mjs`
 
 ## Yapı
@@ -75,10 +75,13 @@ Gerçek oyuncuyla, sesle, oyun koluyla ve telefonda denenmedi.
 - `v0.6.2`: dokunmatikte duraklat düğmesi. Android geri tuşu oyunu duraklatır, sayfadan çıkarmaz; duraklatınca dil ve ses düğmeleri skoru örtmez, menüde sürüm yazar.
 - `v0.7.0`: çölde saguaro kaktüsleri, yuka ağaçları ve kaya kemerleri. Menüdeki sürüm yazısına dokununca hazır varlıkların kaynakları açılır.
 - `v0.7.1`: dar telefon ekranında sağa dönüş ile KAY düğmesi üst üste binmez.
+- `v0.7.2`: dar telefon ekranında uzun yazılar kesilmez, iki satıra iner. three.js oyunun kendi klasöründen yüklenir; oyun başka bir siteye bağlı kalmadan açılır.
 
 ## Lisans
 
 Kod MIT. Bkz. [LICENSE](LICENSE).
+
+three.js 0.160.0 (`three/`): three.js yazarları, MIT. Bkz. `three/LICENSE`.
 
 Müzik: "Sketchbook 2024-08-21", Abstraction (Tallbeard Studios), [FREE Music Loop Bundle](https://tallbeard.itch.io/music-loop-bundle), CC0. Ayrıntı: `muzik/KAYNAK.txt`.
 

@@ -59,6 +59,7 @@
   .oy .ety.sicak { color:#ff6a4a; font-weight:800; }
   #not { position:absolute; left:50%; top:24%; transform:translateX(-50%); font-weight:900; font-size:30px; letter-spacing:1px; text-shadow:0 2px 10px rgba(0,0,0,.8); opacity:0; transition:opacity .25s; white-space:nowrap; }
   #not.on { opacity:1; }
+  @media (max-width:640px) { #not { white-space:normal; width:calc(100vw - 32px); text-align:center; font-size:24px; } }   /* dar ekranda uzun yazı kesilmesin */
   #ok { position:absolute; width:0; height:0; }
   .ok { position:absolute; width:0; height:0; border-left:9px solid transparent; border-right:9px solid transparent; border-bottom:16px solid var(--kor); filter:drop-shadow(0 0 4px rgba(0,0,0,.8)); display:none; }
   #secim { z-index:5; background:rgba(20,15,31,.55); }
@@ -135,8 +136,8 @@
 </div></div>
 <div id="dokun"><div id="tSol" style="left:16px">◀</div><div id="tSag" style="left:112px">▶</div><div id="tEl" style="right:112px">KAY</div><div id="tGaz" style="right:16px">GAZ</div></div>
 <div id="tDur" title="Duraklat"><i></i><i></i></div>
-<script src="ceviri.js?v=0.7.1"></script>
-<script src="ortak.js?v=0.7.1"></script>
+<script src="ceviri.js?v=0.7.2"></script>
+<script src="ortak.js?v=0.7.2"></script>
 <script id="core">
 // ÇEKİRDEK: DOM yok. Araç fiziği (Kızıl Viraj'dan taşındı), kor izi, sürü, yükseltmeler. Sabit adım 1/60, belirlenimci.
 (function () {
@@ -551,7 +552,7 @@ function botInput(g, c, o) {
 globalThis.Core = { SAHALAR, PETROL, KADEME_MAX, kademeHp, kademeRate, kademeScrap, ATOLYE, atolyeCost, DT, ARENA, WIN_T, CARS, FOES, UPS, Car, Game, xpNeed, keySteer, fmtTime, botInput, mulberry32, clamp, wrapA, segDist, worldV };
 })();
 </script>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<script type="importmap">{ "imports": { "three": "./three/three.module.min.js", "three/addons/": "./three/addons/" } }</script>
 <script type="module">
 // GÖRÜNÜM: three.js. Çekirdek (Core) sabit adımla yürür; burada çizim, ses, girdi ve arayüz var.
 import * as THREE from 'three';

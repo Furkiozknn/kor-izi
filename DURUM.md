@@ -1,6 +1,6 @@
 # Kor İzi (18. Drift Kaçış) — durum (18 Ara 2026)
 
-Tek `index.html`, three.js 0.160 (CDN). Üstten görünümlü araçla hayatta kalma: kay, arkanda kor izi bırak, sürüyü yak, şafağa (8 dakika) kadar dayan.
+Tek `index.html`, three.js 0.160 (`three/` klasörü). Üstten görünümlü araçla hayatta kalma: kay, arkanda kor izi bırak, sürüyü yak, şafağa (8 dakika) kadar dayan.
 
 ## Kural
 - Kayarken (Boşluk ya da sert dönüş) arka tekerlerden **kor izi** düşer. Kor, üstündeki düşmanı yakar ve 4,5 sn'de söner (yükseltmeyle uzar).
@@ -107,3 +107,6 @@ Tek `index.html`, three.js 0.160 (CDN). Üstten görünümlü araçla hayatta ka
 
 ## v0.7.1 (23.12.2026)
 - Dar telefon ekranında sağa dönüş ile KAY düğmesi üst üste binmez.
+
+## v0.7.2 (23.12.2026)
+- Dar telefon ekranında uzun yazılar kesilmez, iki satıra iner. three.js oyunun kendi klasöründen yüklenir; oyun başka bir siteye bağlı kalmadan açılır.
