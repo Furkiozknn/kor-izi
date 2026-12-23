@@ -168,3 +168,13 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Üstten görünümlü ara
 
 ## v0.15.1 (23.12.2026)
 - Duraklatınca, seviye seçerken ve gece bitince ipucu yazısı başlığın üstüne binmez; yan tutulan küçük telefonda duraklat düğmesinin altına girmez.
+
+## Sonraki güncelleme (liste, 24.12.2026)
+
+23.12.2026 karakter testi ve telefon boyu denemesinden kalanlar. Hiçbiri oyunu bozmuyor; işe başlarken önce hâlâ geçerli mi bak.
+
+- Kısa telefonda sonuç listesinin son satırları düğmelerin altında yarım (kaydırınca görünüyor).
+- Gaz bırakılınca belirgin motor freni yok; atölye kademeleri araçta görünmüyor.
+- Araç kilidine "topladığın sayılır, harcaman saymaz" ve ilerleme (518 / 1200) yazısı; kor özünün nasıl kazanıldığı gece içinde de söylensin.
+- İlk seviye 30. saniyeye çekilsin; mavi hurdanın toplanacağı ilk düşüşte gösterilsin.
+- 2., 4. ve 6. dakikaya küçük ödüllü ara hedef; en üst kademenin şafağına ayrı kapanış ve unvan. Bozuk kayıtta alan denetimi.
