@@ -1,4 +1,4 @@
-# Kor İzi (18. Drift Kaçış) — durum (23 Ara 2026, v0.12.0)
+# Kor İzi (18. Drift Kaçış) — durum (23 Ara 2026, v0.12.1)
 
 Tek `index.html`, three.js 0.160 (`three/` klasörü). Üstten görünümlü araçla hayatta kalma: kay, arkanda kor izi bırak, sürüyü yak, şafağa (8 dakika) kadar dayan.
 
@@ -141,3 +141,6 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Üstten görünümlü ara
 
 ## v0.12.0 (23.12.2026)
 - Market aÃ§Ä±ldÄ±: atÃ¶lye buraya taÅŸÄ±ndÄ±; erken yÃ¼kseltme, tamir takÄ±mÄ±, kor bombasÄ±, mavi, yeÅŸil ve mor kor izi, dÃ¶rt araÃ§ boyasÄ± eklendi. Yeni kaynak kor Ã¶zÃ¼; Ã¼rÃ¼nlerin seviye kilidi ve sÄ±nÄ±rÄ± var.
+
+## v0.12.1 (23.12.2026)
+- Market kilit yazıları çöl seviyesini kendi adıyla söyler; İngilizcede tekil para adı düzeldi.

@@ -88,6 +88,7 @@ Gerçek oyuncuyla, sesle, oyun koluyla ve telefonda denenmedi.
 - `v0.10.0`: gerçek kayıt sesler: motor, lastik kayması, çarpma ve arkanda yanan kor izinin çıtırtısı.
 - `v0.11.0`: çölde telgraf hattı, çadırlı kamplar ve yanan ateşler, enkaz diplerinde variller, rüzgârla yuvarlanan otlar. Arena kenarında zeminin kararması düzeldi.
 - `v0.12.0`: market aÃ§Ä±ldÄ±: atÃ¶lye buraya taÅŸÄ±ndÄ±; erken yÃ¼kseltme, tamir takÄ±mÄ±, kor bombasÄ±, mavi, yeÅŸil ve mor kor izi, dÃ¶rt araÃ§ boyasÄ± eklendi. Yeni kaynak kor Ã¶zÃ¼; Ã¼rÃ¼nlerin seviye kilidi ve sÄ±nÄ±rÄ± var.
+- `v0.12.1`: market kilit yazıları çöl seviyesini kendi adıyla söyler; İngilizcede tekil para adı düzeldi.
 
 ## Lisans
 
