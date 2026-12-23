@@ -134,8 +134,8 @@
 </div></div>
 <div id="dokun"><div id="tSol" style="left:16px">◀</div><div id="tSag" style="left:112px">▶</div><div id="tEl" style="right:112px">KAY</div><div id="tGaz" style="right:16px">GAZ</div></div>
 <div id="tDur" title="Duraklat"><i></i><i></i></div>
-<script src="ceviri.js?v=0.6.2"></script>
-<script src="ortak.js?v=0.6.2"></script>
+<script src="ceviri.js?v=0.7.0"></script>
+<script src="ortak.js?v=0.7.0"></script>
 <script id="core">
 // ÇEKİRDEK: DOM yok. Araç fiziği (Kızıl Viraj'dan taşındı), kor izi, sürü, yükseltmeler. Sabit adım 1/60, belirlenimci.
 (function () {
@@ -671,7 +671,7 @@ function petrolEngel(world, inst, rocks) {
 }
 let world = null;
 // enkaz modelleri: Kenney Car Kit (CC0, model/KAYNAK.txt); yüklenmezse kutu enkazlar kalır
-const MODEL = {}; let modelMat = null;
+const MODEL = {}, COL_MODEL = {}; let modelMat = null, colMat = null;
 import('three/addons/loaders/GLTFLoader.js').then(async ({ GLTFLoader }) => {
   const L = new GLTFLoader();
   for (const n of ['sedan', 'van', 'truck', 'garbage-truck', 'debris-tire']) {
@@ -680,7 +680,21 @@ import('three/addons/loaders/GLTFLoader.js').then(async ({ GLTFLoader }) => {
     MODEL[n] = parts;
   }
   if (world) placeWrecks();
+  // çöl süsleri: LowBitLab, PSX Desert Canyon (CC0, model/KAYNAK.txt); üçü tek dokuyu paylaşır, yüklenmezse sade kaktüsler kalır
+  for (const n of ['saguaro_tall_a', 'joshua_tree_medium', 'rock_arch_small']) {
+    const s = (await L.loadAsync('model/' + n + '.glb')).scene; s.updateMatrixWorld(true);
+    s.traverse(o => { if (!o.isMesh) return; if (!colMat) colMat = new THREE.MeshLambertMaterial({ map: o.material.map, side: THREE.DoubleSide, alphaTest: 0.5 }); const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); COL_MODEL[n] = g; });
+  }
+  if (world) placeCol();
 }).catch(e => console.log('enkaz modeli yok: ' + e));
+function placeCol() {
+  if (!world.sus || !COL_MODEL.rock_arch_small || world.colMu) return; world.colMu = true;
+  const o = new THREE.Object3D(), koy = (n, list) => { const m = new THREE.InstancedMesh(COL_MODEL[n], colMat, list.length); list.forEach((q, i) => { o.position.set(q[0], q[1], q[2]); o.rotation.set(0, q[3], 0); o.scale.setScalar(q[4]); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.userData.ortak = true; world.add(m); };
+  const sus = world.sus.map(p => [p[0], 0, p[1], p[2] * 97, p[2]]);
+  if (world.kaktus) { world.kaktus.visible = false; koy('saguaro_tall_a', sus.slice(0, 46).map(p => [p[0], 0, p[2], p[3], 0.5 + p[4] * 0.35])); koy('joshua_tree_medium', sus.slice(46).map(p => [p[0], 0, p[2], p[3], 0.7 + p[4] * 0.5])); }
+  else koy('joshua_tree_medium', sus.slice(0, 26).map(p => [p[0], 0, p[2], p[3], 0.6 + p[4] * 0.4]));
+  koy('rock_arch_small', [[-0.55, -1], [0.3, -1], [0.85, 1], [-0.25, 1]].flatMap(([a, y], i) => [[a * A, -0.3, y * (A + 10), i * 0.3, 3.2 + (i % 2)], [y * (A + 10), -0.3, a * A, 1.57 + i * 0.3, 3.2 + (i % 2)]]));
+}
 function placeWrecks() {
   if (!world.wrecks || !MODEL['debris-tire'] || world.modelli) return; world.modelli = true; for (const m of world.boxes) m.visible = false;
   const rnd = C.mulberry32(41), names = ['sedan', 'van', 'truck', 'garbage-truck'], o = new THREE.Object3D(), put = (n, list) => { if (!list.length) return; for (const g of MODEL[n]) { const m = new THREE.InstancedMesh(g, modelMat, list.length); list.forEach((q, i) => { o.position.set(q[0], q[1], q[2]); o.rotation.set(q[4], q[3], q[5]); o.scale.setScalar(q[6]); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.userData.ortak = true; world.add(m); } };
@@ -709,12 +723,13 @@ function buildWorld(g) {
   // süs: kuru çalı, kemik, kaktüs (çarpışmasız)
   const deco = []; for (let k = 0; k < 520; k++) deco.push([(rnd() * 2 - 1) * A, (rnd() * 2 - 1) * A, rnd()]);
   inst(new THREE.IcosahedronGeometry(0.7, 0), toon(0x4f3d3a), deco.slice(0, 300), (o, p) => { const s = 0.5 + p[2]; o.position.set(p[0], 0.25 * s, p[1]); o.scale.set(s * 1.3, s * 0.6, s); });
-  inst(new THREE.CylinderGeometry(0.35, 0.45, 3, 6), toon(petrol ? PAL.petrol.serit : 0x3f5a4a), deco.slice(300, 380), (o, p) => { const s = 0.7 + p[2] * 0.8; o.position.set(p[0], petrol ? 0.55 : 1.5 * s, p[1]); if (petrol) o.scale.set(1.5, 0.37, 1.5); else o.scale.setScalar(s); });   // kaktüs / varil
+  world.sus = deco.slice(300, 380); const dik = inst(new THREE.CylinderGeometry(0.35, 0.45, 3, 6), toon(petrol ? PAL.petrol.serit : 0x3f5a4a), deco.slice(300, 380), (o, p) => { const s = 0.7 + p[2] * 0.8; o.position.set(p[0], petrol ? 0.55 : 1.5 * s, p[1]); if (petrol) o.scale.set(1.5, 0.37, 1.5); else o.scale.setScalar(s); });   // kaktüs / varil
+  if (!petrol) world.kaktus = dik;
   inst(new THREE.BoxGeometry(1.4, 0.18, 0.18), toon(0xcfc2b0), deco.slice(380), (o, p) => { o.position.set(p[0], 0.1, p[1]); o.rotation.y = p[2] * 7; });
   // uzak tepeler
   const far = []; for (let k = 0; k < 40; k++) { const a = k / 40 * 6.283, r = A + 120 + rnd() * 80; far.push([Math.cos(a) * r, Math.sin(a) * r, rnd()]); }
   inst(new THREE.ConeGeometry(1, 1, 5), toon(0x2a2036), far, (o, p) => { const s = 40 + p[2] * 50; o.position.set(p[0], s * 0.3, p[1]); o.scale.set(s * 1.5, s * 0.6, s * 1.2); });
-  scene.add(world); placeWrecks();
+  scene.add(world); placeWrecks(); placeCol();
 }
 
 // ---------- araç modeli ----------
@@ -1178,7 +1193,7 @@ $('devam').onclick = () => pause(false); $('yeniden').onclick = () => startGame(
 $('sonYeni').onclick = () => startGame(); $('sonMenu').onclick = () => toMenu();
 refreshMenu(); requestAnimationFrame(frame);
 // dil, ses seviyesi, paylaşma
-Ortak.kur({ adres: 'https://furkiozknn.github.io/kor-izi/', menude: () => state === 'menu' || state === 'pause', ust: () => state === 'pause' ? 104 : 0,
+Ortak.kur({ adres: 'https://furkiozknn.github.io/kor-izi/', kaynak: ['Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0', 'Kenney · Car Kit · kenney-assets.itch.io · CC0', 'LowBitLab · PSX Desert Canyon Sampler · lowbitlab.itch.io · CC0'], menude: () => state === 'menu' || state === 'pause', ust: () => state === 'pause' ? 104 : 0,
   paylas: () => state !== 'result' || !game ? '' : game.t >= C.WIN_T ? `Kor İzi'nde şafağı gördüm, ${game.kills} düşman yaktım. Sen görebilir misin?` : `Kor İzi'nde ${C.fmtTime(game.t)} dayandım, ${game.kills} düşman yaktım. Sen şafağı görür müsün?` });
 </script>
 </body>

@@ -6,7 +6,7 @@ Tek `index.html`, three.js 0.160 (CDN). Üstten görünümlü araçla hayatta ka
 - Kayarken (Boşluk ya da sert dönüş) arka tekerlerden **kor izi** düşer. Kor, üstündeki düşmanı yakar ve 4,5 sn'de söner (yükseltmeyle uzar).
 - Sıcak iz yakındaki **sürüyü kendine çeker**.
 - **Kendi sıcak izinde kalırsan** lastik ısınır, dolunca patlar: 3 sn tutuş düşer ve hasar alırsın. İzi dik kesmek güvenli.
-- **Kor çemberi (v0.6.2):** kayma izi 26 m'den uzun olup kendine 4 m yaklaşınca kapanır (`CEMBER`, `ringTick`, olay `ring`). İçerideki küçükler yanar, iri canının %60'ını, dev %12'sini yitirir. 9 m içindekiler savrulur ve yarı can yitirir. Bekleme 1,5 sn; Külyutan etkilenmez.
+- **Kor çemberi (v0.7.0):** kayma izi 26 m'den uzun olup kendine 4 m yaklaşınca kapanır (`CEMBER`, `ringTick`, olay `ring`). İçerideki küçükler yanar, iri canının %60'ını, dev %12'sini yitirir. 9 m içindekiler savrulur ve yarı can yitirir. Bekleme 1,5 sn; Külyutan etkilenmez.
 - **Ezme:** hızlıyken çarparak ezersin; yavaşken düşmanlar tutunup pençeler.
 
 ## Özellikler
@@ -101,3 +101,6 @@ Tek `index.html`, three.js 0.160 (CDN). Üstten görünümlü araçla hayatta ka
 
 ## v0.6.2 (23.12.2026)
 - Dokunmatikte duraklat düğmesi. Android geri tuşu oyunu duraklatır, sayfadan çıkarmaz; duraklatınca dil ve ses düğmeleri skoru örtmez, menüde sürüm yazar.
+
+## v0.7.0 (23.12.2026)
+- Çölde saguaro kaktüsleri, yuka ağaçları ve kaya kemerleri. Menüdeki sürüm yazısına dokununca hazır varlıkların kaynakları açılır.

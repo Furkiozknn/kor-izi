@@ -1,3 +1,7 @@
 Enkaz modelleri: "Car Kit", Kenney
 https://kenney-assets.itch.io/car-kit
 Lisans: CC0 (kamu malı)
+
+saguaro_tall_a, joshua_tree_medium, rock_arch_small (.glb): LowBitLab
+Paket: Free PSX Desert Canyon Sampler, https://lowbitlab.itch.io/free-psx-desert-canyon-sampler
+Lisans: CC0 (kamu malı)

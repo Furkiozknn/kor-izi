@@ -73,6 +73,7 @@ Gerçek oyuncuyla, sesle, oyun koluyla ve telefonda denenmedi.
 - `v0.6.0`: ikinci saha Petrol Sahası: kaygan birikintiler kor değince zincirleme tutuşur. Ayrıca telefonda dokunmatik anlatım ve yerleşim, İngilizce arayüzde kalan Türkçeler, ses düzeyi dengesi.
 - `v0.6.1`: İngilizcede kademe düğmesi ve yeni araç adları çevrildi.
 - `v0.6.2`: dokunmatikte duraklat düğmesi. Android geri tuşu oyunu duraklatır, sayfadan çıkarmaz; duraklatınca dil ve ses düğmeleri skoru örtmez, menüde sürüm yazar.
+- `v0.7.0`: çölde saguaro kaktüsleri, yuka ağaçları ve kaya kemerleri. Menüdeki sürüm yazısına dokununca hazır varlıkların kaynakları açılır.
 
 ## Lisans
 
@@ -81,3 +82,5 @@ Kod MIT. Bkz. [LICENSE](LICENSE).
 Müzik: "Sketchbook 2024-08-21", Abstraction (Tallbeard Studios), [FREE Music Loop Bundle](https://tallbeard.itch.io/music-loop-bundle), CC0. Ayrıntı: `muzik/KAYNAK.txt`.
 
 Enkaz modelleri: Kenney, [Car Kit](https://kenney-assets.itch.io/car-kit), CC0. Ayrıntı: `model/KAYNAK.txt`.
+
+Çöl modelleri: LowBitLab, [PSX Desert Canyon Sampler](https://lowbitlab.itch.io/free-psx-desert-canyon-sampler), CC0. Ayrıntı: `model/KAYNAK.txt`.
