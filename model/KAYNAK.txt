@@ -10,3 +10,8 @@ Kaya ve kuru ot (doga/): "Poly Forest", BOOM
 https://boomstudio.itch.io/poly-forest
 Lisans: CC0 (kamu malı)
 Dosyalar değiştirilmedi; renkler oyunda çölün paletine çevrilir.
+
+Çöl nesneleri (col.glb), tek dosyada birleştirildi, dokusu yerine düz köşe rengi kullanılır:
+yuvarlanan ot, variller, lastik, kasa, direk, ışık kulesi: "Race Track & Street Props Low Poly 3D", Kayque Rotondo, https://kkyqr.itch.io/race-track-street-props-low-poly-3d
+kamp ateşi, çadır: "Survival Kit", Kenney, https://kenney-assets.itch.io/survival-kit
+Lisans: CC0 (kamu malı)

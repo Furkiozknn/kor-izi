@@ -1,4 +1,4 @@
-# Kor İzi (18. Drift Kaçış) — durum (23 Ara 2026, v0.10.0)
+# Kor İzi (18. Drift Kaçış) — durum (23 Ara 2026, v0.11.0)
 
 Tek `index.html`, three.js 0.160 (`three/` klasörü). Üstten görünümlü araçla hayatta kalma: kay, arkanda kor izi bırak, sürüyü yak, şafağa (8 dakika) kadar dayan.
 
@@ -124,3 +124,11 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Üstten görünümlü ara
 
 ## v0.10.0 (23.12.2026)
 - Gerçek kayıt sesler: motor, lastik kayması, çarpma ve arkanda yanan kor izinin çıtırtısı.
+
+## Çöl nesneleri
+- `model/col.glb` (70 KB). Kod: `ESYA`, `esyaYeri`, `placeEsya`, `topYuvarla`, `kampAtesi`. Variller ve lastikler enkazların dibinde, kamplar ve telgraf hattı kaya duvarının dışında; hiçbiri çarpışmaya girmez.
+- Uzak tepeler arenanın kenarına taşıp zemini karartıyordu, dışarı itildi.
+- Ölçüm (PC): 69-110 bin üçgen, 50 çizim, 56 kare/sn.
+
+## v0.11.0 (23.12.2026)
+- Çölde telgraf hattı, çadırlı kamplar ve yanan ateşler, enkaz diplerinde variller, rüzgârla yuvarlanan otlar. Arena kenarında zeminin kararması düzeldi.

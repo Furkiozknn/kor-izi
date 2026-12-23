@@ -137,9 +137,9 @@
 </div></div>
 <div id="dokun"><div id="tSol" style="left:16px">◀</div><div id="tSag" style="left:112px">▶</div><div id="tEl" style="right:112px">KAY</div><div id="tGaz" style="right:16px">GAZ</div></div>
 <div id="tDur" title="Duraklat"><i></i><i></i></div>
-<script src="ceviri.js?v=0.10.0"></script>
-<script src="ortak.js?v=0.10.0"></script>
-<script src="sahne.js?v=0.10.0"></script>
+<script src="ceviri.js?v=0.11.0"></script>
+<script src="ortak.js?v=0.11.0"></script>
+<script src="sahne.js?v=0.11.0"></script>
 <script id="core">
 // ÇEKİRDEK: DOM yok. Araç fiziği (Kızıl Viraj'dan taşındı), kor izi, sürü, yükseltmeler. Sabit adım 1/60, belirlenimci.
 (function () {
@@ -697,7 +697,37 @@ import('three/addons/loaders/GLTFLoader.js').then(async ({ GLTFLoader }) => {
       g.computeBoundingBox(); const b = g.boundingBox, c = b.getCenter(new THREE.Vector3()), q = b.getSize(new THREE.Vector3()); g.translate(-c.x, -c.y, -c.z).scale(1.9 / q.x, 1.9 / q.y, 1.9 / q.z); g.computeVertexNormals(); g.computeBoundingSphere(); DOGA[n] = g; });
   }
   if (world) placeDoga();
+  // çöl nesneleri: Kayque Rotondo (race props) ve Kenney (Survival Kit), CC0, model/KAYNAK.txt; hepsi col.glb içinde, yüklenmezse çizilmez
+  (await L.loadAsync('model/col.glb')).scene.traverse(o => { if (!o.isMesh) return; const g = o.geometry.toNonIndexed(); g.computeVertexNormals(); g.computeBoundingSphere(); ESYA[o.name] = g; });
+  topMesh = new THREE.InstancedMesh(ESYA.top, esyaMat, 16); topMesh.frustumCulled = false; topMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(topMesh);
+  if (world) placeEsya();
 }).catch(e => console.log('enkaz modeli yok: ' + e));
+const ESYA = {}, esyaMat = toon(0xc9b4bd, { vertexColors: true }); let topMesh = null;
+// yalnız görüntü: araçların geçtiği yere ezilmeyecek bir şey konmaz; variller enkazın dibinde, kamplar ve telgraf hattı kaya duvarının dışında durur
+function esyaYeri(world, wrecks, tanklar, petrol) {
+  const r = C.mulberry32(191), E = world.esya = {}, koy = (ad, x, z, s, yon) => (E[ad] ||= []).push([x, z, s, yon ?? r() * 6.28]);
+  for (const w of wrecks) { const n = 1 + (r() * 3 | 0), a = r() * 6.28; for (let i = 0; i < n; i++) { const q = a + i * 0.55, u = w.r * (0.95 + r() * 0.12); koy(r() < 0.72 ? 'varil' : petrol ? 'mavi' : 'lastik', w.x + Math.cos(q) * u, w.z + Math.sin(q) * u, 1.5 + r() * 0.2); } if (r() < 0.5) koy('kasa', w.x + Math.cos(a + 2.6) * w.r, w.z + Math.sin(a + 2.6) * w.r, 1.5); }
+  if (petrol) { tanklar.forEach((t, i) => { if (i % 3 === 0) koy('isik', t.x + Math.cos(i) * (t.r + 0.5), t.z + Math.sin(i) * (t.r + 0.5), 1.5); }); for (const p of world.sus) koy(p[2] < 0.6 ? 'varil' : 'mavi', p[0], p[1], 1.45); }
+  const tel = []; for (const [ux, uz] of [[1, 0], [0, 1]]) for (const sg of [-1, 1]) { let once = null;
+    for (let m = -A + 12; m <= A - 12; m += 36) { const x = ux * m + uz * sg * (A + 11), z = uz * m + ux * sg * (A + 11), yon = ux ? 1.5708 : 0; koy('direk', x, z, 1.3, yon); const uc = [-1, 1].map(q => [x + uz * 1.1 * q, z + ux * 1.1 * q]);
+      if (once) for (let q = 0; q < 2; q++) for (let t = 0; t < 5; t++) for (const w of [t / 5, (t + 1) / 5]) tel.push(once[q][0] + (uc[q][0] - once[q][0]) * w, 8.4 - 4 * w * (1 - w), once[q][1] + (uc[q][1] - once[q][1]) * w); once = uc; }
+    for (const m of [-0.62, 0.05, 0.6]) { const kx = ux * m * A + uz * sg * (A + 14), kz = uz * m * A + ux * sg * (A + 14), k = (ad, a, b, s, yon) => koy(ad, kx + a, kz + b, s, yon); k('ates', 0, 0, 7); k('cadir', -5, 1.5, 7, 1.2); k('cadir', 3.6, 4, 7, 3.6); k('kasa', 3.4, -2.4, 1.6); k('varil', -2.6, -4, 1.5); k('varil', -1.4, -4.6, 1.5); world.kamp.push([kx, kz]); } }
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(tel, 3)); world.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x0c0914 })));
+}
+function placeEsya() {
+  if (!world.esya || !ESYA.varil) return; const o = new THREE.Object3D();
+  for (const ad in world.esya) { const kare = {}; for (const p of world.esya[ad]) (kare[Math.floor(p[0] / 100) + '_' + Math.floor(p[1] / 100)] ||= []).push(p);
+    for (const k in kare) { const m = new THREE.InstancedMesh(ESYA[ad], esyaMat, kare[k].length); kare[k].forEach((p, i) => { o.position.set(p[0], 0, p[1]); o.rotation.set(0, p[3], 0); o.scale.setScalar(p[2]); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.computeBoundingSphere(); m.userData.ortak = true; world.add(m); } }
+  if (world.varil) world.varil.visible = false; world.esya = null;
+}
+// rüzgârla yuvarlanan çalı topları: kameranın baktığı yerin çevresinde döner durur
+const topO = new THREE.Object3D();
+function topYuvarla(t, x, z) {
+  if (!topMesh) return; const G = 150, sar = (v, m) => m - G / 2 + ((v - m + G / 2) % G + G) % G;
+  for (let i = 0; i < 16; i++) { const h = 5 + (i * 7 % 5) * 0.8, px = sar(i * 61.7 + t * h, x), pz = sar(i * 37.3 + t * h * 0.42 + Math.sin(t * 0.5 + i) * 3, z), b = 1.7 + (i % 4) * 0.35, sik = Math.abs(Math.sin(t * 1.9 + i * 2.3)); topO.position.set(px, b * 0.33 + sik * 0.9, pz); topO.rotation.set(0, -0.4, -t * h / (b * 0.45) + i); topO.scale.setScalar(Math.abs(px) > A || Math.abs(pz) > A ? 0.001 : b); topO.updateMatrix(); topMesh.setMatrixAt(i, topO.matrix); }
+  topMesh.instanceMatrix.needsUpdate = true;
+}
+function kampAtesi(x, z) { for (const [a, b] of world.kamp || []) if (Math.abs(a - x) < 70 && Math.abs(b - z) < 60 && R() < 0.6) fire.emit(a + (R() - 0.5), 0.5, b + (R() - 0.5), (R() - 0.5) * 0.8, 2 + R() * 3, (R() - 0.5) * 0.8, 0.5 + R() * 0.5, 0.8 + R() * 0.8, R() < 0.35 ? COL.kor : COL.kor2, 0.85, -0.2); }
 function placeCol() {
   if (!world.sus || !COL_MODEL.rock_arch_small || world.colMu) return; world.colMu = true;
   const o = new THREE.Object3D(), koy = (n, list) => { const m = new THREE.InstancedMesh(COL_MODEL[n], colMat, list.length); list.forEach((q, i) => { o.position.set(q[0], q[1], q[2]); o.rotation.set(0, q[3], 0); o.scale.setScalar(q[4]); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.userData.ortak = true; world.add(m); };
@@ -743,12 +773,12 @@ function buildWorld(g) {
   inst(new THREE.IcosahedronGeometry(0.7, 0), toon(0x4f3d3a), deco.slice(0, 130), cali);
   world.doga.push([inst(new THREE.IcosahedronGeometry(0.7, 0), toon(0x9c7d5c), deco.slice(130, 300), (o, p, i) => { const q = deco[130 + (i / 3 | 0)], s = 1.0 + p[2] * 0.9, a = i * 2.1; o.position.set(q[0] + Math.cos(a) * 0.9, 0.5 * s, q[1] + Math.sin(a) * 0.9); o.rotation.y = p[2] * 90; o.scale.set(s, s * 0.75, s); }), 'grass-patch']);
   world.sus = deco.slice(300, 380); const dik = inst(new THREE.CylinderGeometry(0.35, 0.45, 3, 6), toon(petrol ? PAL.petrol.serit : 0x3f5a4a), deco.slice(300, 380), (o, p) => { const s = 0.7 + p[2] * 0.8; o.position.set(p[0], petrol ? 0.55 : 1.5 * s, p[1]); if (petrol) o.scale.set(1.5, 0.37, 1.5); else o.scale.setScalar(s); });   // kaktüs / varil
-  if (!petrol) world.kaktus = dik;
+  if (!petrol) world.kaktus = dik; else world.varil = dik; world.kamp = []; esyaYeri(world, wrecks, petrol ? rocks : [], petrol);
   inst(new THREE.BoxGeometry(1.4, 0.18, 0.18), toon(0xcfc2b0), deco.slice(380), (o, p) => { o.position.set(p[0], 0.1, p[1]); o.rotation.y = p[2] * 7; });
   // uzak tepeler
-  const far = []; for (let k = 0; k < 40; k++) { const a = k / 40 * 6.283, r = A + 120 + rnd() * 80; far.push([Math.cos(a) * r, Math.sin(a) * r, rnd()]); }
+  const far = []; for (let k = 0; k < 40; k++) { const a = k / 40 * 6.283, r0 = A + 120 + rnd() * 80, b = rnd(), r = Math.max(r0, (A + 25 + (40 + b * 50) * 1.5) / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a)))); far.push([Math.cos(a) * r, Math.sin(a) * r, b]); }   // eteği arenaya taşmaz
   inst(new THREE.ConeGeometry(1, 1, 5), toon(0x2a2036), far, (o, p) => { const s = 40 + p[2] * 50; o.position.set(p[0], s * 0.3, p[1]); o.scale.set(s * 1.5, s * 0.6, s * 1.2); });
-  scene.add(world); placeWrecks(); placeCol(); placeDoga();
+  scene.add(world); placeWrecks(); placeCol(); placeDoga(); placeEsya();
 }
 
 // ---------- araç modeli ----------
@@ -1268,13 +1298,13 @@ function frame(now) {
     if (state === 'play' && game.over && !runStats.done) { runStats.done = true; }
   }
   if (state === 'sahne') Sahne.kare(dtr);
-  if (state === 'sahne') { renderer.render(scene, cam); return; }   // kamerayı ve sürüyü sahnenin karesi yürüttü
+  if (state === 'sahne') { topYuvarla(now / 1000, cam.position.x, cam.position.z); renderer.render(scene, cam); return; }   // kamerayı ve sürüyü sahnenin karesi yürüttü
   const tB = performance.now();
   if (game && state !== 'menu') {
     updateCars(dtr); updateFoes(game.t); syncTrail(game); syncPools(game);
     const hot = state === 'play' ? trailEmbers(game) : 0;
     trailMat.uniforms.uT.value = glowMat.uniforms.uT.value = game.t; trailMat.uniforms.uL.value = glowMat.uniforms.uL.value = game.trailLife();
-    dust.step(dtr, -0.15); fire.step(dtr, 1.5); updateCam(dtr); updateHud();
+    dust.step(dtr, -0.15); fire.step(dtr, 1.5); updateCam(dtr); topYuvarla(game.t, camT.x, camT.z); if (state === 'play') kampAtesi(camT.x, camT.z); updateHud();
     game.cars.forEach((c, i) => groundMat.uniforms.uCar.value[i].set(c.x, c.z, c.h, c.alive ? 1 : 0)); groundMat.uniforms.uCar.value[1].w = game.cars[1] && game.cars[1].alive ? 1 : 0;
     // şafak: son iki dakikada sis ve ışık ısınır
     const dawn = C.clamp((game.t - (C.WIN_T - 120)) / 120, 0, 1); groundMat.uniforms.uDawn.value = dawn;
@@ -1295,7 +1325,7 @@ function menuCam(dt) {
   for (let k = 0; k < 2; k++) { demo.step([C.botInput(demo, demo.cars[0], { drift: 0.7 })]); if (demo.choice) demo.choose(0); if (demo.over) { demo = null; return; } }
   const g0 = game; game = demo; updateCars(dt); updateFoes(demo.t); syncTrail(demo); syncPools(demo); trailEmbers(demo); trailMat.uniforms.uT.value = glowMat.uniforms.uT.value = demo.t; trailMat.uniforms.uL.value = glowMat.uniforms.uL.value = demo.trailLife();
   dust.step(dt, -0.15); fire.step(dt, 1.5); groundMat.uniforms.uCar.value[0].set(demo.cars[0].x, demo.cars[0].z, demo.cars[0].h, 1); groundMat.uniforms.uCar.value[1].w = 0;
-  menuA += dt * 0.05; const c = demo.cars[0]; cam.position.set(c.x + Math.cos(menuA) * 30, 34, c.z + Math.sin(menuA) * 30); cam.lookAt(c.x, 0, c.z); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
+  menuA += dt * 0.05; const c = demo.cars[0]; cam.position.set(c.x + Math.cos(menuA) * 30, 34, c.z + Math.sin(menuA) * 30); cam.lookAt(c.x, 0, c.z); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); topYuvarla(demo.t, c.x, c.z); kampAtesi(c.x, c.z);
   game = g0;
 }
 function resize() { renderer.setSize(innerWidth, innerHeight, false); dust.mat.uniforms.uH.value = fire.mat.uniforms.uH.value = innerHeight * 0.5; }
@@ -1337,7 +1367,7 @@ $('devam').onclick = () => pause(false); $('yeniden').onclick = () => startGame(
 $('sonYeni').onclick = () => startGame(); $('sonMenu').onclick = () => toMenu();
 refreshMenu(); requestAnimationFrame(frame);
 // dil, ses seviyesi, paylaşma
-Ortak.kur({ adres: 'https://furkiozknn.github.io/kor-izi/', kaynak: ['Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0', 'Kenney · Car Kit · kenney-assets.itch.io · CC0', 'LowBitLab · PSX Desert Canyon Sampler · lowbitlab.itch.io · CC0', 'BOOM · Poly Forest · boomstudio.itch.io · CC0', 'NOX SOUND · Essentials Series · nox-sound-design.itch.io · CC0', 'Kenney, Landeplage · Starter Kit Racing · github.com/KenneyNL · CC0'], menude: () => state === 'menu' || state === 'pause', ust: () => state === 'pause' ? 104 : 0,
+Ortak.kur({ adres: 'https://furkiozknn.github.io/kor-izi/', kaynak: ['Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0', 'Kenney · Car Kit · kenney-assets.itch.io · CC0', 'LowBitLab · PSX Desert Canyon Sampler · lowbitlab.itch.io · CC0', 'BOOM · Poly Forest · boomstudio.itch.io · CC0', 'Kayque Rotondo · Race Track & Street Props · kkyqr.itch.io · CC0', 'Kenney · Survival Kit · kenney-assets.itch.io · CC0', 'NOX SOUND · Essentials Series · nox-sound-design.itch.io · CC0', 'Kenney, Landeplage · Starter Kit Racing · github.com/KenneyNL · CC0'], menude: () => state === 'menu' || state === 'pause', ust: () => state === 'pause' ? 104 : 0,
   paylas: () => state !== 'result' || !game ? '' : game.t >= C.WIN_T ? `Kor İzi'nde şafağı gördüm, ${game.kills} düşman yaktım. Sen görebilir misin?` : `Kor İzi'nde ${C.fmtTime(game.t)} dayandım, ${game.kills} düşman yaktım. Sen şafağı görür müsün?` });
 </script>
 </body>
