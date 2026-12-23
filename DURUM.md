@@ -104,3 +104,6 @@ Tek `index.html`, three.js 0.160 (CDN). Üstten görünümlü araçla hayatta ka
 
 ## v0.7.0 (23.12.2026)
 - Çölde saguaro kaktüsleri, yuka ağaçları ve kaya kemerleri. Menüdeki sürüm yazısına dokununca hazır varlıkların kaynakları açılır.
+
+## v0.7.1 (23.12.2026)
+- Dar telefon ekranında sağa dönüş ile KAY düğmesi üst üste binmez.

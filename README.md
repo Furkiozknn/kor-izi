@@ -74,6 +74,7 @@ Gerçek oyuncuyla, sesle, oyun koluyla ve telefonda denenmedi.
 - `v0.6.1`: İngilizcede kademe düğmesi ve yeni araç adları çevrildi.
 - `v0.6.2`: dokunmatikte duraklat düğmesi. Android geri tuşu oyunu duraklatır, sayfadan çıkarmaz; duraklatınca dil ve ses düğmeleri skoru örtmez, menüde sürüm yazar.
 - `v0.7.0`: çölde saguaro kaktüsleri, yuka ağaçları ve kaya kemerleri. Menüdeki sürüm yazısına dokununca hazır varlıkların kaynakları açılır.
+- `v0.7.1`: dar telefon ekranında sağa dönüş ile KAY düğmesi üst üste binmez.
 
 ## Lisans
 
