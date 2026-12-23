@@ -77,6 +77,8 @@
   .dok .oy.p0 { bottom:auto; top:38px; width:170px; }   /* sol alt direksiyon tuşlarının */
   @media (orientation:portrait) { #menu { padding-top:46px; align-items:flex-start; } #menu .kutu { transform-origin:top center; } }   /* üst köşe dil ve ses düğmelerinin */
   .dok #dokun.on ~ #tDur { display:flex; } #tDur { position:fixed; right:12px; top:56px; width:46px; height:46px; border-radius:50%; background:rgba(20,10,24,.45); border:2px solid rgba(255,244,230,.35); display:none; align-items:center; justify-content:center; gap:5px; z-index:4; touch-action:none; } #tDur i { width:5px; height:17px; border-radius:2px; background:rgba(255,244,230,.9); }
+  #dokun #tBom { display:none; } #dokun.bom #tBom { display:flex; border-color:var(--kor); color:var(--kor); }
+  #hazir { position:absolute; left:12px; top:38px; font-size:12px; font-weight:700; color:var(--kor); text-shadow:0 1px 3px rgba(0,0,0,.8); } .dok #hazir { display:none; }
   #dokun div { position:absolute; bottom:18px; width:84px; height:84px; border-radius:50%; background:rgba(255,241,224,.12); border:2px solid rgba(255,241,224,.25); display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:800; pointer-events:auto; }
   @media (max-width:408px) { #dokun { --d:min(84px, calc((100vw - 64px) / 4)); } #dokun div { width:var(--d); height:var(--d); } #dokun #tSag { left:calc(24px + var(--d)) !important; } #dokun #tEl { right:calc(24px + var(--d)) !important; } }   /* dar ekranda ok ile KAY çakışmasın */
   .ikili { display:flex; gap:14px; } .ikili > div { flex:1 1 0; min-width:0; }
@@ -99,6 +101,7 @@
   <div id="olum">0<small>YANAN</small></div>
   <div class="oy p0"><div class="ad">1. OYUNCU</div><div class="cub"><i></i></div><div class="isi"><i></i></div><div class="ety">lastik soğuk</div></div>
   <div class="oy p1"><div class="ad">2. OYUNCU</div><div class="cub"><i></i></div><div class="isi"><i></i></div><div class="ety">lastik soğuk</div></div>
+  <div id="hazir"></div>
   <div id="not"></div>
   <div class="ok" id="ok0"></div><div class="ok" id="ok1"></div>
 </div>
@@ -108,10 +111,9 @@
   <div class="ikili"><div><h3>KİP</h3><div class="sira" id="kipler"></div></div><div><h3>SAHA</h3><div class="sira" id="sahalar"></div></div></div>
   <div id="aracSira"><div><h3 id="aracBas">ARAÇ</h3><div class="sira" id="araclar"></div></div>
   <div id="arac2Kutu"><h3>2. OYUNCUNUN ARACI</h3><div class="sira" id="araclar2"></div></div></div>
-  <h3 id="atBas">ATÖLYE</h3>
-  <div class="sira" id="atolye"></div>
   <div class="altsira">
     <button class="btn" id="basla">BAŞLA</button>
+    <button class="btn ikincil" id="market">Market</button>
     <button class="btn ikincil" id="hikaye">Hikâye</button>
     <button class="btn ikincil" id="sesBtn">Ses: açık</button>
     <button class="btn ikincil" id="muzBtn">Müzik: açık</button>
@@ -133,13 +135,14 @@
   <h2 id="sonBas">ŞAFAK SÖKTÜ</h2>
   <div class="ipucu" id="sonAlt"></div>
   <table class="sonuc" id="sonTab"></table>
-  <div class="altsira"><button class="btn" id="sonYeni">Yeniden (R)</button><button class="btn ikincil" id="sonMenu">Menü (Esc)</button></div>
+  <div class="altsira"><button class="btn" id="sonYeni">Yeniden (R)</button><button class="btn ikincil" id="sonMarket">Market</button><button class="btn ikincil" id="sonMenu">Menü (Esc)</button></div>
 </div></div>
-<div id="dokun"><div id="tSol" style="left:16px">◀</div><div id="tSag" style="left:112px">▶</div><div id="tEl" style="right:112px">KAY</div><div id="tGaz" style="right:16px">GAZ</div></div>
+<div id="dokun"><div id="tSol" style="left:16px">◀</div><div id="tSag" style="left:112px">▶</div><div id="tEl" style="right:112px">KAY</div><div id="tGaz" style="right:16px">GAZ</div><div id="tBom" style="right:64px;bottom:110px;font-size:15px">BOMBA</div></div>
 <div id="tDur" title="Duraklat"><i></i><i></i></div>
-<script src="ceviri.js?v=0.11.0"></script>
-<script src="ortak.js?v=0.11.0"></script>
-<script src="sahne.js?v=0.11.0"></script>
+<script src="ceviri.js?v=0.12.0"></script>
+<script src="ortak.js?v=0.12.0"></script>
+<script src="sahne.js?v=0.12.0"></script>
+<script src="market.js?v=0.12.0"></script>
 <script id="core">
 // ÇEKİRDEK: DOM yok. Araç fiziği (Kızıl Viraj'dan taşındı), kor izi, sürü, yükseltmeler. Sabit adım 1/60, belirlenimci.
 (function () {
@@ -262,6 +265,7 @@ function Game(opts) {
   this.at = Object.assign({ govde: 0, kor: 0, motor: 0, miknatis: 0 }, opts.atolye || {});
   for (const c of this.cars) c.hp = c.maxHp = Math.round(c.maxHp * (1 + 0.12 * this.at.govde));
   this.level = 1; this.xp = 0; this.need = xpNeed(1); this.choice = null; this.kills = 0; this.scrap = 0;
+  this.kurtar = opts.kurtar | 0; this.bomba = opts.bomba | 0;   // market: gecede bir kurtarma ve bir kor bombası
   this.kad = Math.max(0, Math.min(KADEME_MAX, opts.kademe | 0));
   // engeller: kayalar ve araç enkazları (daire)
   this.rocks = []; const r = this.rng;
@@ -275,6 +279,7 @@ function Game(opts) {
   const NF = 520; this.NF = NF; this.f = { eat: new Uint16Array(NF), age: new Float32Array(NF), x: new Float32Array(NF), z: new Float32Array(NF), vx: new Float32Array(NF), vz: new Float32Array(NF), hp: new Float32Array(NF), type: new Int8Array(NF), alive: new Uint8Array(NF), tx: new Float32Array(NF), tz: new Float32Array(NF), think: new Float32Array(NF), burn: new Float32Array(NF), hitT: new Float32Array(NF) };
   this.nAlive = 0; this.spawnAcc = 0; this.bosses = [180, 360]; this.gems = [];
   this.grid = new Int32Array(GW * GW).fill(-1); this.next = new Int32Array(NF);
+  if (opts.erken) this.choice = this.offer();   // market: geceye bir yükseltmeyle başla
 }
 // petrol birikintileri: 1-4'lü öbekler; st 0 dolu, 1 tutuşacak, 2 yanıyor, 3 kuru
 Game.prototype.buildPools = function () {
@@ -309,6 +314,9 @@ Game.prototype.ringTick = function (c) {
   if (c.ringT > 0) return;
   let L = 0; for (let j = P.length - 1; j > 0; j--) { L += Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1]); if (L < CEMBER.enAz || Math.hypot(P[j - 1][0] - c.x, P[j - 1][1] - c.z) > CEMBER.kapan) continue;
     const R = P.slice(j - 1).map(p => [p[0], p[1]]); if (polyArea(R) < CEMBER.alan) continue;
+    const n = this.halkaYak(R); P.length = 0; c.ringT = CEMBER.bekle; this.rings = (this.rings || 0) + 1; this.ringMax = Math.max(this.ringMax || 0, n); this.ev({ t: 'ring', car: c.idx, pts: R, n }); return; }
+};
+Game.prototype.halkaYak = function (R) {
     const f = this.f; let n = 0;
     // küçükler yanar; iri canının %60'ını, dev %12'sini yitirir; külyutan kora dayanıklı
     for (let i = 0; i < this.NF; i++) if (f.alive[i] && f.type[i] !== 4) { const T = f.type[i], full = FOES[T].hp * (1 + this.t / 170) * kademeHp(this.kad), inn = inPoly(R, f.x[i], f.z[i]);
@@ -317,7 +325,15 @@ Game.prototype.ringTick = function (c) {
       let bd = CEMBER.dalga, bx = 0, bz = 0; for (const p of R) { const dx = f.x[i] - p[0], dz = f.z[i] - p[1], d = Math.hypot(dx, dz); if (d < bd) { bd = d; bx = dx / (d || 1); bz = dz / (d || 1); } }
       if (bd < CEMBER.dalga) { f.hp[i] -= full * (T === 3 ? 0.05 : T === 2 ? 0.25 : 0.55); f.burn[i] = 0.5; const it = T === 3 ? 3 : 16; f.vx[i] += bx * it; f.vz[i] += bz * it; if (f.hp[i] <= 0) n++; } }
     for (const p of this.pools) if (p.st === 0 && inPoly(R, p.x, p.z)) this.ignite(p, 0);
-    P.length = 0; c.ringT = CEMBER.bekle; this.rings = (this.rings || 0) + 1; this.ringMax = Math.max(this.ringMax || 0, n); this.ev({ t: 'ring', car: c.idx, pts: R, n }); return; }
+    return n;
+};
+// kor bombası (market): aracın çevresinde 11 m'lik çember bir anda tutuşur
+Game.prototype.bombaAt = function (i) {
+  const c = this.cars[i]; if (!c || !c.alive || this.bomba < 1 || this.over) return false; this.bomba--; this.bombaCi = i; return true;   // sıradaki adımda patlar
+};
+Game.prototype.bombaTick = function () {
+  if (this.bombaCi == null) return; const i = this.bombaCi, c = this.cars[i]; this.bombaCi = null; const R = []; for (let k = 0; k < 24; k++) R.push([c.x + Math.cos(k / 24 * 6.2832) * 11, c.z + Math.sin(k / 24 * 6.2832) * 11]);
+  this.ev({ t: 'ring', car: i, pts: R, n: this.halkaYak(R), bomba: true });
 };
 function xpNeed(lv) { return Math.round(6 + 5 * Math.pow(lv, 1.35)); }
 Game.prototype.ev = function (o) { this.events.push(o); };
@@ -366,6 +382,7 @@ Game.prototype.step = function (inputs) {
   if (this.over || this.choice) return;
   this.steps++; this.t += DT;
   this.applyUps();
+  this.bombaTick();
   for (const c of this.cars) { if (!c.alive) { c.inp = { t: 0, b: 1, s: 0, h: 0 }; continue; } c.inp = inputs && inputs[c.idx] ? inputs[c.idx] : { t: 0, b: 0, s: 0, h: 0 }; }
   for (let k = 0; k < SUB; k++) for (const c of this.cars) { c.physics(DT / SUB, 1); this.collideCar(c); }
   if (this.cars.length === 2) this.carCar();
@@ -393,6 +410,10 @@ Game.prototype.carCar = function () {
 Game.prototype.hitCar = function (c, dmg, why) {
   if (c.dmgT > 0 && why !== 'pence' && why !== 'iz') return;
   const d = dmg * (1 - 0.18 * this.up.zirh); c.hp -= d; if (why !== 'pence' && why !== 'iz') { c.dmgT = 0.35; this.ev({ t: 'hurt', car: c.idx, v: d, why }); }
+  if (c.hp <= 0 && c.alive && this.kurtar > 0) {   // tamir takımı: araç ayağa kalkar, yakındaki sürü savrulur
+    this.kurtar--; c.hp = c.maxHp * 0.4; c.dmgT = 2; const f = this.f; for (let i = 0; i < this.NF; i++) { if (!f.alive[i]) continue; const dx = f.x[i] - c.x, dz = f.z[i] - c.z, e = Math.hypot(dx, dz) || 1; if (e < 14) { f.x[i] += dx / e * (14 - e); f.z[i] += dz / e * (14 - e); } }
+    this.ev({ t: 'kurtar', car: c.idx }); return;
+  }
   if (c.hp <= 0 && c.alive) { c.alive = false; c.hp = 0; this.ev({ t: 'wreck', car: c.idx }); }
 };
 Game.prototype.carPost = function (c) {
@@ -844,22 +865,23 @@ trG.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TN * 4 *
 trG.setAttribute('c', new THREE.BufferAttribute(trC, 2)); trG.setAttribute('sd', new THREE.BufferAttribute(trS, 2)); trG.setAttribute('t0', new THREE.BufferAttribute(trT, 1)); trG.setAttribute('w', new THREE.BufferAttribute(trW, 1)); trG.setAttribute('u', new THREE.BufferAttribute(trU, 1)); trG.setIndex(trI);
 const trVS = `attribute vec2 c; attribute vec2 sd; attribute float t0; attribute float w; attribute float u; uniform float uWide, uY; varying float vT0; varying float vU; varying vec2 vP;
   void main(){ vec2 p = c + sd * w * 0.5 * uWide; vT0 = t0; vU = u; vP = p; gl_Position = projectionMatrix * viewMatrix * vec4(p.x, uY, p.y, 1.0); }`;
-const trU0 = () => ({ uT: { value: 0 }, uL: { value: 4.5 }, uWide: { value: 1 }, uY: { value: 0.07 } });
+const IZ = { m: new THREE.Matrix3(), a: null, b: null };   // marketten takılan kor rengi: kanal karışımı ve kıvılcım renkleri
+const trU0 = () => ({ uR: { value: IZ.m }, uT: { value: 0 }, uL: { value: 4.5 }, uWide: { value: 1 }, uY: { value: 0.07 } });
 const trailMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: trU0(), vertexShader: trVS,
-  fragmentShader: `uniform float uT, uL; varying float vT0; varying float vU; varying vec2 vP;
+  fragmentShader: `uniform mat3 uR; uniform float uT, uL; varying float vT0; varying float vU; varying vec2 vP;
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
     void main(){ float age = uT - vT0; if (age < 0.0) discard; float hot = clamp(1.0 - age / uL, 0.0, 1.0); float edge = 1.0 - abs(vU);
       float gr = h(floor(vP * 5.0));
       vec3 col; float a;
       if (hot > 0.0) { float fl = 0.7 + 0.3 * sin(uT * 17.0 + gr * 30.0);
-        col = mix(vec3(0.30, 0.05, 0.03), mix(vec3(1.0, 0.33, 0.07), vec3(1.0, 0.86, 0.5), hot * hot), smoothstep(0.0, 0.5, hot)) * (0.55 + 0.75 * fl * hot) * (0.8 + 0.4 * gr);
+        col = mix(vec3(0.30, 0.05, 0.03), mix(vec3(1.0, 0.33, 0.07), vec3(1.0, 0.86, 0.5), hot * hot), smoothstep(0.0, 0.5, hot)) * (0.55 + 0.75 * fl * hot) * (0.8 + 0.4 * gr); col = uR * col;
         a = smoothstep(0.0, 0.45, edge) * (0.75 + 0.25 * hot); }
       else { col = vec3(0.07, 0.05, 0.08); a = 0.42 * smoothstep(30.0, 0.0, age - uL) * smoothstep(0.0, 0.6, edge) * (0.7 + 0.3 * gr); }
       if (a < 0.01) discard; gl_FragColor = vec4(col, a); }` });
 const glowMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: Object.assign(trU0(), { uWide: { value: 3.4 }, uY: { value: 0.09 } }), vertexShader: trVS,
-  fragmentShader: `uniform float uT, uL; varying float vT0; varying float vU;
+  fragmentShader: `uniform mat3 uR; uniform float uT, uL; varying float vT0; varying float vU;
     void main(){ float age = uT - vT0; float hot = clamp(1.0 - age / uL, 0.0, 1.0); if (hot <= 0.0 || age < 0.0) discard; float e = 1.0 - abs(vU);
-      gl_FragColor = vec4(vec3(1.0, 0.42, 0.12) * hot * e * e * 0.42, 1.0); }` });
+      gl_FragColor = vec4(uR * vec3(1.0, 0.42, 0.12) * hot * e * e * 0.42, 1.0); }` });
 const trailMesh = new THREE.Mesh(trG, trailMat), glowMesh = new THREE.Mesh(trG, glowMat);
 trailMesh.frustumCulled = glowMesh.frustumCulled = false; trailMesh.renderOrder = 1; glowMesh.renderOrder = 2; scene.add(trailMesh, glowMesh);
 let trHead = 0; const trEnd = new Map();
@@ -1005,6 +1027,7 @@ addEventListener('keydown', e => {
   if (state === 'choice') { const m = /^(Digit|Numpad)([123])$/.exec(e.code); if (m) pick(+m[2] - 1); return; }
   if (e.code === 'Escape') { if (state === 'play') pause(true); else if (state === 'pause') pause(false); else if (state === 'result') toMenu(); }
   if (e.code === 'KeyR' && (state === 'pause' || state === 'result')) startGame();
+  if (e.code === 'KeyF' && state === 'play') bombaAt();
   if (e.code === 'KeyM') { save.muzik = !save.muzik; applyAudio(); refreshMenu(); }
   if (e.code === 'Enter' && state === 'menu') basla();
 });
@@ -1023,6 +1046,7 @@ function inputFor(p, n) {
 for (const [id, k] of [['tSol', 'sol'], ['tSag', 'sag'], ['tGaz', 'gaz'], ['tEl', 'el']]) { const el = $(id); el.addEventListener('pointerdown', e => { e.preventDefault(); touch[k] = true; audioInit(); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(ev, () => { touch[k] = false; }); }
 const isTouch = matchMedia('(pointer:coarse)').matches;
 
+$('tBom').addEventListener('pointerdown', e => { e.preventDefault(); bombaAt(); });
 $('tDur').addEventListener('pointerdown', e => { e.preventDefault(); pause(true); });
 // ---------- oyun durumu ----------
 let state = 'menu', game = null, carsV = [], players = 1, acc = 0, last = performance.now(), shake = 0, notT = 0, camT = { x: 0, z: 0, d: 40 }, runStats = null;
@@ -1030,15 +1054,17 @@ window.__inp = null;
 function startGame(o) {
   o = o || {}; players = o.kip != null ? o.kip + 1 : save.kip + 1;
   const ci = [o.arac != null ? o.arac : save.arac]; if (players === 2) ci.push(o.arac2 != null ? o.arac2 : save.arac2);
-  game = new C.Game({ cars: ci, seed: o.seed || (Date.now() % 100000) + 1, atolye: o.atolye || save.at, kademe: o.kademe != null ? o.kademe : save.kad, saha: o.saha != null ? o.saha : save.saha }); window.__game = game;
+  game = new C.Game({ cars: ci, seed: o.seed || (Date.now() % 100000) + 1, atolye: o.atolye || save.at, kademe: o.kademe != null ? o.kademe : save.kad, saha: o.saha != null ? o.saha : save.saha, kurtar: Market.hazir('tamir') ? 1 : 0, bomba: Market.hazir('bomba') ? 1 : 0, erken: !o.atolye && Market.kullan('erken') }); window.__game = game; bombaGoster();
   buildWorld(game); resetTrail(); dust.clear(); fire.clear();
-  for (const m of carsV) scene.remove(m.g); carsV = game.cars.map((c, i) => { const m = makeCar(ci[i], PAL.arac[ci[i]]); scene.add(m.g); return m; });
-  steerS[0] = steerS[1] = 0; acc = 0; last = performance.now(); shake = 0; runStats = { iz: 0, ezme: 0, patlak: 0 };
+  for (const m of carsV) scene.remove(m.g); carsV = game.cars.map((c, i) => { const m = makeCar(ci[i], i ? PAL.arac[ci[i]] : boyaRengi(ci[i])); scene.add(m.g); return m; });
+  steerS[0] = steerS[1] = 0; acc = 0; last = performance.now(); shake = 0; runStats = { iz: 0, ezme: 0, patlak: 0, dev: 0, halka: 0 };
   camT = { x: 0, z: 0, d: 40 }; state = 'play'; show(null); $('hud').classList.add('on'); $('dokun').classList.toggle('on', isTouch);
   for (const p of [0, 1]) document.querySelector('.oy.p' + p).style.display = p < players ? 'block' : 'none';
   save.oyun++; persist(); audioInit(); note(game.pools.length && !save.petrolGor ? 'Petrolün üstünde kay: birikinti tutuşur, sen çık!' : save.oyun % 2 ? 'Kay ve iz bırak! Kor sürüyü yakar.' : 'İzini çember yapıp kapat: içindeki sürü tutuşur!', '#ffb347', 3.5);
 }
 window.__start = startGame;
+function bombaGoster() { const v = game.bomba > 0; $('dokun').classList.toggle('bom', v); $('hazir').textContent = v ? 'F · KOR BOMBASI HAZIR' : ''; }
+function bombaAt() { if (state !== 'play' || !game) return; const i = game.cars[0].alive ? 0 : 1; if (!game.bombaAt(i)) return; Market.kullan('bomba'); bombaGoster(); }
 function show(id) { for (const e of ['menu', 'durak', 'secim', 'sonuc']) $(e).classList.toggle('on', e === id); fitScreens(); }
 function pause(on) { if (on && state === 'play') { state = 'pause'; show('durak'); engOff(); } else if (!on && state === 'pause') { state = 'play'; show(null); last = performance.now(); } }
 function engOff() { if (AC) { setEngine(0, null, false); setEngine(1, null, false); crack.gain.setTargetAtTime(0, AC.currentTime, 0.1); } }
@@ -1059,14 +1085,15 @@ function onEvents() {
       for (let k = 0; k < (big ? 26 : 7); k++) dust.emit(e.x, 0.8 + R(), e.z, (R() - 0.5) * 5, 1 + R() * 3, (R() - 0.5) * 5, 0.8 + R() * 0.8, big ? 2.4 : 1.2, COL.kul, 0.75, 1.2);
       for (let k = 0; k < (e.by === 'iz' ? 8 : 4); k++) fire.emit(e.x, 0.6 + R(), e.z, (R() - 0.5) * 6, 2 + R() * 5, (R() - 0.5) * 6, 0.5 + R() * 0.6, 0.35, e.by === 'iz' ? COL.kor : COL.kivilcim, 1, -0.3);
       if (AC && popT <= 0) { popT = 0.045; e.by === 'iz' ? noise(0.12, 3000, 0.08, 'highpass') : tone(140 + R() * 60, 0.09, 'square', 0.07, 0, 60); }
-      if (big) { shake = Math.max(shake, e.type === 3 ? 0.9 : 0.25); if (e.type === 3) { note('DEV YANDI!', '#ffb347', 2.2); tone(110, 0.8, 'sawtooth', 0.25, 0, 40); } } }
+      if (big) { shake = Math.max(shake, e.type === 3 ? 0.9 : 0.25); if (e.type === 3) { runStats.dev++; note('DEV YANDI!', '#ffb347', 2.2); tone(110, 0.8, 'sawtooth', 0.25, 0, 40); } } }
     else if (e.t === 'ram') { const c = game.cars[e.car]; if (e.big) { shake = Math.max(shake, 0.35); if (AC) { noise(0.25, 600, carpma(0.4) ? 0.2 : 0.35); tone(80, 0.2, 'sine', 0.3, 0, 40); } }
       for (let k = 0; k < (e.big ? 12 : 4); k++) fire.emit(e.x, 1, e.z, (R() - 0.5) * 10, 2 + R() * 4, (R() - 0.5) * 10, 0.3 + R() * 0.3, 0.3, COL.kivilcim, 1, 0); }
     else if (e.t === 'hurt') { if (e.why === 'kaya' || e.why === 'duvar') { shake = Math.max(shake, 0.3); if (AC) { noise(0.25, 500, carpma(0.6) ? 0.22 : 0.4); tone(70, 0.25, 'sine', 0.35, 0, 35); } const c = game.cars[e.car]; for (let k = 0; k < 10; k++) fire.emit(c.x, 0.8, c.z, (R() - 0.5) * 9, 2 + R() * 3, (R() - 0.5) * 9, 0.35, 0.3, COL.kivilcim, 1, 0); } }
     else if (e.t === 'burst') { runStats.patlak++; shake = Math.max(shake, 0.5); note((players > 1 ? (e.car + 1) + '. OYUNCU: ' : '') + 'LASTİK PATLADI!', '#ff5a4a', 2); if (AC) { noise(0.35, 1800, 0.5, 'bandpass'); tone(60, 0.3, 'sine', 0.4, 0, 30); } const c = game.cars[e.car]; for (let k = 0; k < 24; k++) dust.emit(c.x, 0.6, c.z, (R() - 0.5) * 6, 1 + R() * 2, (R() - 0.5) * 6, 1.4, 1.6, COL.kul, 0.7, 1.6); }
-    else if (e.t === 'ring') { ringBurst(e); shake = Math.max(shake, 0.35 + Math.min(0.5, e.n * 0.02)); runStats.cember = (runStats.cember || 0) + 1; note(e.n ? 'KOR ÇEMBERİ! ' + e.n + ' yandı' : 'KOR ÇEMBERİ', '#ffd27a', 1.8); if (AC) { noise(0.9, 900, 0.55); tone(60, 0.7, 'sine', 0.45, 0, 30); tone(330, 0.5, 'triangle', 0.18, 0.05, 990); } }
+    else if (e.t === 'ring') { ringBurst(e); shake = Math.max(shake, 0.35 + Math.min(0.5, e.n * 0.02)); runStats.cember = (runStats.cember || 0) + 1; if (e.n >= 5 && !e.bomba) runStats.halka++; note(e.bomba ? 'KOR BOMBASI! ' + e.n + ' yandı' : e.n ? 'KOR ÇEMBERİ! ' + e.n + ' yandı' : 'KOR ÇEMBERİ', '#ffd27a', 1.8); if (AC) { noise(0.9, 900, 0.55); tone(60, 0.7, 'sine', 0.45, 0, 30); tone(330, 0.5, 'triangle', 0.18, 0.05, 990); } }
     else if (e.t === 'petrol') { save.petrolGor = 1; const c = game.cars[0], d = Math.hypot(e.x - c.x, e.z - c.z); if (d < 60) { shake = Math.max(shake, 0.22); for (let k = 0; k < 14; k++) { const a = R() * 6.283, q = R() * e.r; fire.emit(e.x + Math.cos(a) * q, 0.3, e.z + Math.sin(a) * q, Math.cos(a) * 3, 6 + R() * 8, Math.sin(a) * 3, 0.6 + R() * 0.4, 1.2, COL.kor2, 0.9, -0.2); } if (AC && popT <= 0.02) { popT = 0.08; noise(0.6, 420, 0.4); tone(75, 0.45, 'sine', 0.3, 0, 38); } } }
     else if (e.t === 'wreck') { shake = 1; note((players > 1 ? (e.car + 1) + '. OYUNCU ' : 'ARAÇ ') + 'DÜŞTÜ', '#ff5a4a', 2.5); if (AC) { noise(0.8, 400, carpma(0.9) ? 0.4 : 0.6); tone(50, 0.8, 'sawtooth', 0.3, 0, 25); } const c = game.cars[e.car]; for (let k = 0; k < 40; k++) { dust.emit(c.x, 1, c.z, (R() - 0.5) * 7, 2 + R() * 4, (R() - 0.5) * 7, 2, 2.6, COL.kul, 0.8, 1.5); fire.emit(c.x, 1, c.z, (R() - 0.5) * 8, 3 + R() * 6, (R() - 0.5) * 8, 0.9, 0.5, COL.kor2, 1, 0); } }
+    else if (e.t === 'kurtar') { Market.kullan('tamir'); shake = 0.6; note('TAMİR TAKIMI: araç yeniden ayakta!', '#8fe39a', 2.4); if (AC) { noise(0.4, 1400, 0.3, 'bandpass'); tone(330, 0.2, 'square', 0.12); tone(494, 0.3, 'square', 0.12, 0.12); } }
     else if (e.t === 'kulyutan') { note('KÜLYUTAN: kora dayanıklı, izini söndürür — EZ!', '#7fe0ff', 3.2); if (AC) tone(130, 0.6, 'square', 0.12, 0, 90); }
     else if (e.t === 'boss' && e.i >= 0 && players === 1 && Sahne.ilk('kor-izi', 'dev')) devSahnesi(e.i);
     else if (e.t === 'boss') { note('DEV GELİYOR!', '#ff5a4a', 3); shake = 0.6; if (AC) { tone(55, 1.4, 'sawtooth', 0.3, 0, 45); tone(82, 1.4, 'sawtooth', 0.2, 0.1, 70); } }
@@ -1079,12 +1106,13 @@ function onEvents() {
 function showResult(won) {
   if (state === 'menu') return; state = 'result'; engOff();
   const winB = Math.round(300 * C.kademeScrap(game.kad)), earned = Math.round(game.scrap) + (won ? winB : 0), before = save.hurda; let yeniKad = false;
-  if (won) { if (game.kad > save.enKad) save.enKad = game.kad; if (game.kad === save.kadAcik && save.kadAcik < C.KADEME_MAX) { save.kadAcik++; save.kad = save.kadAcik; yeniKad = true; } } save.hurda += earned; save.cuzdan += earned;
+  if (won) { if (game.kad > save.enKad) save.enKad = game.kad; if (game.kad === save.kadAcik && save.kadAcik < C.KADEME_MAX) { save.kadAcik++; save.kad = save.kadAcik; yeniKad = true; } } const sv = Market.seviye(), oz = runStats.dev * 3 + Math.min(6, runStats.halka) + (won ? 5 + game.kad : 0); save.oz += oz; save.hurda += earned; save.cuzdan += earned;
   const newly = C.CARS.filter((c, i) => before < c.acil && save.hurda >= c.acil).map(c => c.ad);
   if (game.t > save.enUzun) save.enUzun = game.t; if (game.kills > save.enCok) save.enCok = game.kills; if (won) save.sabah++; persist();
   $('sonBas').textContent = won ? (game.kad ? 'KADEME ' + game.kad + ' ŞAFAĞI' : 'ŞAFAK SÖKTÜ') : 'ARAÇ DÜŞTÜ'; $('sonBas').style.color = won ? 'var(--kor)' : 'var(--kirmizi)';
   $('sonAlt').textContent = won ? 'Sürü güneşle küle döndü. Hayatta kaldın.' : 'Şafağa ' + C.fmtTime(C.WIN_T - game.t) + ' kalmıştı.';
-  const rows = [['Dayanılan süre', C.fmtTime(game.t)], ['Yakılan', game.kills + ' (kor ' + runStats.iz + ', ezme ' + runStats.ezme + ')'], ['Seviye', game.level], ['Lastik patlağı', runStats.patlak], ['Kor kademesi', game.kad ? game.kad + ' (sürü canı +%' + Math.round((C.kademeHp(game.kad) - 1) * 100) + ')' : 'yok'], ['Kazanılan hurda', '+' + earned + (won ? ' (şafak +' + winB + ')' : '')], ['Cüzdan (atölye)', save.cuzdan]];
+  const rows = [['Dayanılan süre', C.fmtTime(game.t)], ['Yakılan', game.kills + ' (kor ' + runStats.iz + ', ezme ' + runStats.ezme + ')'], ['Seviye', game.level], ['Lastik patlağı', runStats.patlak], ['Kor kademesi', game.kad ? game.kad + ' (sürü canı +%' + Math.round((C.kademeHp(game.kad) - 1) * 100) + ')' : 'yok'], ['Kazanılan hurda', '+' + earned + (won ? ' (şafak +' + winB + ')' : '')], ['Kazanılan kor özü', '+' + oz], ['Cüzdan (market)', save.cuzdan]];
+  if (Market.seviye() > sv) rows.push(['Yeni çöl seviyesi', Market.seviye()]);
   if (newly.length) rows.push(['Yeni araç', newly.map(a => `<span>${a}</span>`).join(', ')]);
   if (yeniKad) rows.push(['Yeni kademe açıldı', save.kadAcik + ' · sürü daha güçlü, hurda daha bol']);
   $('sonTab').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join(''); show('sonuc');
@@ -1131,7 +1159,7 @@ const toz = (x, z, n, g) => { for (let k = 0; k < n; k++) dust.emit(x + (R() - 0
 function girisSahnesi(bitti) {
   const g = game = new C.Game({ cars: [save.arac], seed: 11, saha: save.saha }), c = g.cars[0]; demo = null;
   g.rocks = g.rocks.filter(r => !(Math.abs(r.z) < 26 && r.x > -60 && r.x < 130)); g.pools = g.pools.filter(p => Math.hypot(p.x, p.z) > 60); g.spawnTick = g.gemsTick = () => { }; c.hp = c.maxHp = 1e9;
-  buildWorld(g); resetTrail(); dust.clear(); fire.clear(); for (const m of carsV) scene.remove(m.g); const m = makeCar(save.arac, PAL.arac[save.arac]); scene.add(m.g); carsV = [m]; runStats = { iz: 0, ezme: 0, patlak: 0 };
+  buildWorld(g); resetTrail(); dust.clear(); fire.clear(); for (const m of carsV) scene.remove(m.g); const m = makeCar(save.arac, boyaRengi(save.arac)); scene.add(m.g); carsV = [m]; runStats = { iz: 0, ezme: 0, patlak: 0 };
   const koy = (x, z, h, v) => { c.x = x; c.z = z; c.h = h; c.vf = v; c.vl = c.r = c.st = 0; c.dm = false; c.lastW = null; }, sil = () => { g.f.alive.fill(0); g.nAlive = 0; }, suru = (n, x, z, gx, gz) => { for (let k = 0; k < n; k++) g.spawn(k % 7 === 6 ? 1 : 0, x + (R() - 0.5) * gx, z + (R() - 0.5) * gz); };
   let birikim = 0; const sur = (dt, inp) => { birikim = Math.min(birikim + dt, 0.1); while (birikim >= DT) { birikim -= DT; g.step([inp]); g.f.hitT.forEach((v, i) => { if (v < 0) g.f.hitT[i] = 0; }); onEvents(); } };
   let kam = null, m4 = [0, 0];
@@ -1248,7 +1276,7 @@ function trailEmbers(g) {
   // sıcak izden yükselen kor parçacıkları
   const T = g.tr, n = Math.min(g.tHead, TN), L = g.trailLife(); if (!n) return 0; let hot = 0;
   for (let k = 0; k < 10; k++) { const back = (R() * Math.min(n, 700)) | 0, i = (g.tHead - 1 - back) % TN, age = g.t - T.t0[i]; if (age > L || age < 0) continue; const h = 1 - age / L; hot += h;
-    if (R() < h) fire.emit(T.x1[i] + (R() - 0.5) * 0.8, 0.15, T.z1[i] + (R() - 0.5) * 0.8, (R() - 0.5) * 0.6, 0.8 + R() * 1.8, (R() - 0.5) * 0.6, 0.6 + R() * 0.9, 0.22 + R() * 0.18, R() < 0.3 ? COL.kivilcim : COL.kor, 0.9, -0.15); }
+    if (R() < h) fire.emit(T.x1[i] + (R() - 0.5) * 0.8, 0.15, T.z1[i] + (R() - 0.5) * 0.8, (R() - 0.5) * 0.6, 0.8 + R() * 1.8, (R() - 0.5) * 0.6, 0.6 + R() * 0.9, 0.22 + R() * 0.18, R() < 0.3 ? IZ.a : IZ.b, 0.9, -0.15); }
   return hot / 10;
 }
 function updateCam(dt) {
@@ -1331,6 +1359,36 @@ function menuCam(dt) {
 function resize() { renderer.setSize(innerWidth, innerHeight, false); dust.mat.uniforms.uH.value = fire.mat.uniforms.uH.value = innerHeight * 0.5; }
 addEventListener('resize', () => { resize(); fitScreens(); }); resize();
 
+// ---------- market (atölye burada; kademeleri `save.at` içinde durur) ----------
+save.oz = save.oz | 0; save.market = Market.kayit(save.market); for (const u of C.ATOLYE) save.market.al[u.id] = save.at[u.id] || 0;
+function boyaRengi(ci) { const b = Market.takili('boya'); return b ? b.boya : PAL.arac[ci]; }
+function izUygula() {
+  const k = Market.takili('iz'), e = k ? k.kar : [1, 0, 0, 0, 1, 0, 0, 0, 1]; IZ.m.set(...e);
+  IZ.a = k ? COL.kivilcim.clone().applyMatrix3(IZ.m) : COL.kivilcim; IZ.b = k ? COL.kor.clone().applyMatrix3(IZ.m) : COL.kor;
+}
+const ATOLYE_EN = { govde: ['Sturdy hull', 'Hull +12% per tier.'], kor: ['Ember mix', 'Trail damage +10% per tier.'], motor: ['Tuned engine', 'Power +6% per tier.'], miknatis: ['Scrap magnet', 'Pickup range +25% and scrap +8% per tier.'] }, IKONU = { govde: 'kalkan', kor: 'alev', motor: 'motor', miknatis: 'miknatis' };
+Market.kur({
+  adim: 100, seviyeAd: ['Çöl seviyesi', 'Desert level'], paralar: [{ id: 'hurda', ad: ['hurda', 'scrap'], renk: '#6de0ff' }, { id: 'oz', ad: ['kor özü', 'ember cores'], renk: '#ff7a2f' }],
+  renk: { perde: 'rgba(8,5,14,.72)', zemin: '#1b1428', kart: 'rgba(255,241,224,.05)', cizgi: 'rgba(255,241,224,.16)', metin: '#fff1e0', vurgu: '#ffb347', vurguYazi: '#2a1408', uyari: '#ff9d7a' },
+  gruplar: [{ id: 'atolye', ad: ['Atölye', 'Workshop'], not: ['Kalıcı geliştirmeler, her gecede çalışır.', 'Permanent upgrades that work every night.'] }, { id: 'gece', ad: ['Gece çantası', 'Night kit'], not: ['Gece başına her birinden en çok bir tane kullanılır.', 'At most one of each is used per night.'] }, { id: 'kor', ad: ['Kor renkleri', 'Ember colours'] }, { id: 'boya', ad: ['Araç boyası', 'Car paint'] }],
+  nasil: ['Hurda düşmanlardan düşer. Kor özü kazanmak için Dev yak (+3), en az beş düşmanı kor çemberine kapat (+1) ya da şafağı gör (+5). Topladığın her hurda çöl seviyeni de yükseltir.', 'Enemies drop scrap. Earn ember cores by burning a Giant (+3), trapping five or more enemies in an ember ring (+1) or reaching dawn (+5). All scrap you collect also raises your desert level.'],
+  urunler: C.ATOLYE.map(u => ({ id: u.id, grup: 'atolye', tur: 'kademe', ikon: IKONU[u.id], ad: [u.ad, ATOLYE_EN[u.id][0]], acik: ['Her kademe: ' + u.tanim.replace(/^./, h => h.toLocaleLowerCase('tr')) + '.', ATOLYE_EN[u.id][1]], fiyat: Array.from({ length: u.max }, (_, n) => ({ hurda: C.atolyeCost(n) })), sv: [1, 2, 4, 6, 8] })).concat([
+    { id: 'erken', grup: 'gece', tur: 'stok', max: 3, ikon: 'kutu', ad: ['Erken yükseltme', 'Early upgrade'], acik: ['Geceye üç yükseltmeden birini seçerek başlarsın.', 'Start the night by picking one of three upgrades.'], fiyat: [{ hurda: 90 }], sv: [2] },
+    { id: 'tamir', grup: 'gece', tur: 'stok', max: 2, ikon: 'kalp', ad: ['Tamir takımı', 'Repair kit'], acik: ['Araç düşeceği anda %40 gövdeyle ayağa kalkar, yakındaki sürü savrulur.', 'When your car would fall, it gets back up with 40% hull and pushes the horde away.'], fiyat: [{ hurda: 220 }], sv: [3] },
+    { id: 'bomba', grup: 'gece', tur: 'stok', max: 2, ikon: 'bomba', ad: ['Kor bombası', 'Ember bomb'], acik: ['F tuşu ya da BOMBA düğmesi çevrendeki sürüyü bir anda tutuşturur.', 'Press F or the BOMB button to set the horde around you on fire.'], fiyat: [{ oz: 5 }], sv: [4] },
+    { id: 'izMavi', grup: 'kor', yer: 'iz', renk: 'radial-gradient(circle,#d6f0ff,#2f7bff)', kar: [0.12, 0, 0.1, 0.1, 0.95, 0, 1.15, 0.1, 0], ad: ['Mavi kor', 'Blue embers'], acik: ['İzin gaz alevi gibi mavi yanar.', 'Your trail burns blue like a gas flame.'], fiyat: [{ hurda: 150, oz: 4 }], sv: [2] },
+    { id: 'izYesil', grup: 'kor', yer: 'iz', renk: 'radial-gradient(circle,#eaffc4,#3fbf3a)', kar: [0.25, 0.3, 0, 0.95, 0.25, 0, 0.05, 0.15, 0.3], ad: ['Zehir yeşili kor', 'Venom embers'], acik: ['Karanlıkta en uzaktan görünen iz.', 'The trail you can see from furthest away.'], fiyat: [{ hurda: 260, oz: 8 }], sv: [4] },
+    { id: 'izMor', grup: 'kor', yer: 'iz', renk: 'radial-gradient(circle,#ffd9ff,#a83bff)', kar: [0.7, 0.1, 0, 0.12, 0.35, 0, 1, 0.1, 0], ad: ['Mor kor', 'Violet embers'], acik: ['Şafağı görenlerin izi.', 'The trail of those who saw the dawn.'], fiyat: [{ hurda: 400, oz: 12 }], sv: [6], kosul: () => save.sabah > 0 ? null : ['Bir kez şafağı görmek gerekir', 'Needs one dawn survived'] },
+    { id: 'boyaKum', grup: 'boya', yer: 'boya', renk: '#d9b36a', boya: 0xd9b36a, ad: ['Kum rengi', 'Sand'], acik: ['Çölde gizlenir, sürüden gizlenmez.', 'Hides in the desert, not from the horde.'], fiyat: [{ hurda: 80 }], sv: [1] },
+    { id: 'boyaKizil', grup: 'boya', yer: 'boya', renk: '#c22a2a', boya: 0xc22a2a, ad: ['Kızgın demir', 'Red-hot iron'], acik: ['Korun içinden çıkmış gibi.', 'As if it rolled out of the embers.'], fiyat: [{ hurda: 180 }], sv: [3] },
+    { id: 'boyaKemik', grup: 'boya', yer: 'boya', renk: '#efe6d2', boya: 0xefe6d2, ad: ['Kemik beyazı', 'Bone white'], acik: ['Karanlıkta aracını kaybetmezsin.', 'You never lose your car in the dark.'], fiyat: [{ hurda: 300 }], sv: [5] },
+    { id: 'boyaGece', grup: 'boya', yer: 'boya', renk: '#3a3560', boya: 0x4a4390, ad: ['Kademe laciverti', 'Tier navy'], acik: ['Kor kademesini açanlara.', 'For those who unlocked ember tiers.'], fiyat: [{ hurda: 450, oz: 10 }], sv: [7], kosul: () => save.kadAcik >= 2 ? null : ['Kor kademesi 2 gerekir', 'Needs ember tier 2'] },
+  ]),
+  kayit: () => save.market, kaydet: () => { for (const u of C.ATOLYE) save.at[u.id] = save.market.al[u.id] || 0; persist(); }, xp: () => save.hurda, cuzdan: () => ({ hurda: save.cuzdan, oz: save.oz }), ode: f => { save.cuzdan -= f.hurda || 0; save.oz -= f.oz || 0; },
+  ses: t => { audioInit(); if (t === 'al') { tone(660, 0.1, 'square', 0.1); tone(990, 0.2, 'square', 0.1, 0.08); } else tone(520, 0.1, 'triangle', 0.14); }, degisti: izUygula, kapandi: refreshMenu,
+});
+izUygula(); $('market').onclick = $('sonMarket').onclick = () => { audioInit(); Market.ac(); };
+
 // ---------- menü ----------
 function applyAudio() { if (master) master.gain.value = save.ses ? 0.8 : 0; if (musG) musG.gain.value = save.muzik ? 0.2 : 0; persist(); }
 function refreshMenu() {
@@ -1343,10 +1401,7 @@ function refreshMenu() {
       b.onclick = () => { if (!ok) return; save[key] = i; persist(); refreshMenu(); }; el.appendChild(b); }); };
   if (save.sabah > 0 && !save.kadAcik) save.kadAcik = 1; if (!unlocked(save.arac)) save.arac = 0; if (!unlocked(save.arac2)) save.arac2 = 0;
   row('araclar', 'arac'); row('araclar2', 'arac2'); $('arac2Kutu').style.display = save.kip === 1 ? 'block' : 'none'; $('aracBas').textContent = save.kip === 1 ? '1. OYUNCUNUN ARACI' : 'ARAÇ'; $('menu').firstElementChild.classList.toggle('iki', save.kip === 1);
-  const at = $('atolye'); at.innerHTML = ''; $('atBas').textContent = 'ATÖLYE — cüzdan ' + save.cuzdan + ' hurda';
-  C.ATOLYE.forEach(a => { const lv = save.at[a.id] || 0, full = lv >= a.max, cost = C.atolyeCost(lv), can = !full && save.cuzdan >= cost, b = document.createElement('button');
-    b.className = 'sec' + (can ? '' : ' kilit'); b.innerHTML = `<b>${a.ad}</b><small>${a.tanim} · ${lv}/${a.max}</small><small>${full ? 'tamam' : cost + ' hurda'}</small><div class="bar"><i style="width:${lv / a.max * 100}%"></i></div>`;
-    b.onclick = () => { if (!can) return; save.cuzdan -= cost; save.at[a.id] = lv + 1; persist(); tone(880, 0.1, 'square', 0.1); refreshMenu(); }; at.appendChild(b); });
+  $('market').textContent = 'Market · ' + save.cuzdan + ' hurda';
   $('kadBtn').style.display = save.kadAcik ? '' : 'none'; $('kadBtn').textContent = 'Kademe: ' + (save.kad ? save.kad + ' (sürü +%' + Math.round((C.kademeHp(save.kad) - 1) * 100) + ')' : 'normal');
   $('sesBtn').textContent = 'Ses: ' + (save.ses ? 'açık' : 'kapalı'); $('muzBtn').textContent = 'Müzik: ' + (save.muzik ? 'açık' : 'kapalı');
   $('rekor').textContent = save.oyun ? `En uzun: ${C.fmtTime(save.enUzun)} · En çok yakılan: ${save.enCok} · Şafak: ${save.sabah}${save.enKad > 0 ? ' (en yüksek kademe ' + save.enKad + ')' : ''} · Hurda: ${save.hurda}` : '';
@@ -1367,8 +1422,8 @@ $('devam').onclick = () => pause(false); $('yeniden').onclick = () => startGame(
 $('sonYeni').onclick = () => startGame(); $('sonMenu').onclick = () => toMenu();
 refreshMenu(); requestAnimationFrame(frame);
 // dil, ses seviyesi, paylaşma
-Ortak.kur({ adres: 'https://furkiozknn.github.io/kor-izi/', kaynak: ['Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0', 'Kenney · Car Kit · kenney-assets.itch.io · CC0', 'LowBitLab · PSX Desert Canyon Sampler · lowbitlab.itch.io · CC0', 'BOOM · Poly Forest · boomstudio.itch.io · CC0', 'Kayque Rotondo · Race Track & Street Props · kkyqr.itch.io · CC0', 'Kenney · Survival Kit · kenney-assets.itch.io · CC0', 'NOX SOUND · Essentials Series · nox-sound-design.itch.io · CC0', 'Kenney, Landeplage · Starter Kit Racing · github.com/KenneyNL · CC0'], menude: () => state === 'menu' || state === 'pause', ust: () => state === 'pause' ? 104 : 0,
-  paylas: () => state !== 'result' || !game ? '' : game.t >= C.WIN_T ? `Kor İzi'nde şafağı gördüm, ${game.kills} düşman yaktım. Sen görebilir misin?` : `Kor İzi'nde ${C.fmtTime(game.t)} dayandım, ${game.kills} düşman yaktım. Sen şafağı görür müsün?` });
+Ortak.kur({ adres: 'https://furkiozknn.github.io/kor-izi/', kaynak: ['Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0', 'Kenney · Car Kit · kenney-assets.itch.io · CC0', 'LowBitLab · PSX Desert Canyon Sampler · lowbitlab.itch.io · CC0', 'BOOM · Poly Forest · boomstudio.itch.io · CC0', 'Kayque Rotondo · Race Track & Street Props · kkyqr.itch.io · CC0', 'Kenney · Survival Kit · kenney-assets.itch.io · CC0', 'NOX SOUND · Essentials Series · nox-sound-design.itch.io · CC0', 'Kenney, Landeplage · Starter Kit Racing · github.com/KenneyNL · CC0'], menude: () => !Market.acik && state === 'menu' || state === 'pause', ust: () => state === 'pause' ? 104 : 0,
+  paylas: () => state !== 'result' || !game || Market.acik ? '' : game.t >= C.WIN_T ? `Kor İzi'nde şafağı gördüm, ${game.kills} düşman yaktım. Sen görebilir misin?` : `Kor İzi'nde ${C.fmtTime(game.t)} dayandım, ${game.kills} düşman yaktım. Sen şafağı görür müsün?` });
 </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-# Kor İzi (18. Drift Kaçış) — durum (23 Ara 2026, v0.11.0)
+# Kor İzi (18. Drift Kaçış) — durum (23 Ara 2026, v0.12.0)
 
 Tek `index.html`, three.js 0.160 (`three/` klasörü). Üstten görünümlü araçla hayatta kalma: kay, arkanda kor izi bırak, sürüyü yak, şafağa (8 dakika) kadar dayan.
 
@@ -132,3 +132,12 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Üstten görünümlü ara
 
 ## v0.11.0 (23.12.2026)
 - Çölde telgraf hattı, çadırlı kamplar ve yanan ateşler, enkaz diplerinde variller, rüzgârla yuvarlanan otlar. Arena kenarında zeminin kararması düzeldi.
+
+## Market
+- Kurallar ve ekran `market.js` (yedi web oyununda aynı dosya, asıl testi `yaris/test/market.test.mjs`). Ürünler ve cüzdan oyunun kendi kodunda, `market` başlığı altında.
+- Para: `save.cuzdan` (hurda), `save.oz` (kor Ã¶zÃ¼). Seviye toplam hurdadan (`save.hurda`), eÅŸik 100Â·nÂ·(nâˆ’1)/2. AtÃ¶lye markete taÅŸÄ±ndÄ±; kademeler yine `save.at` iÃ§inde, eski kayÄ±t aynen aÃ§Ä±lÄ±r.
+- Kor Ã¶zÃ¼: Dev +3, en az 5 dÃ¼ÅŸmanlÄ± kor Ã§emberi +1 (gecede en Ã§ok 6), ÅŸafak +5 + kor kademesi.
+- Gece Ã§antasÄ± Ã§ekirdekte: `opts.erken`, `opts.kurtar`, `opts.bomba` (`bombaAt` sÄ±radaki adÄ±mda patlar). Ä°ki kiÅŸide de aÃ§Ä±k, Ã§Ã¼nkÃ¼ oyun ortaklaÅŸa. Ä°z rengi `IZ.m` kanal matrisi (`uR`).
+
+## v0.12.0 (23.12.2026)
+- Market aÃ§Ä±ldÄ±: atÃ¶lye buraya taÅŸÄ±ndÄ±; erken yÃ¼kseltme, tamir takÄ±mÄ±, kor bombasÄ±, mavi, yeÅŸil ve mor kor izi, dÃ¶rt araÃ§ boyasÄ± eklendi. Yeni kaynak kor Ã¶zÃ¼; Ã¼rÃ¼nlerin seviye kilidi ve sÄ±nÄ±rÄ± var.

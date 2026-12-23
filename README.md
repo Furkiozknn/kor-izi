@@ -25,8 +25,14 @@ Hold out for eight minutes until dawn. Solo or two players on one keyboard. One 
 
 - Dört düşman: Yürüyen, Koşucu, İri ve 3. ile 6. dakikada gelen Dev. Her dakika başı sürü dalgası.
 - Hurda topla, seviye atla, üç karttan birini seç (10 yükseltme).
-- Koşular arası atölye (gövde, kor, motor, mıknatıs; beşer seviye) ve üç araç (Kum Tilkisi, Çakal, Balyoz).
+- Market: koşular arası atölye (gövde, kor, motor, mıknatıs; beşer seviye) ve üç araç (Kum Tilkisi, Çakal, Balyoz).
 - 8 dakika dayanırsan şafak söker.
+
+## Market
+
+TopladÄ±ÄŸÄ±n hurda ve kor Ã¶zÃ¼yle atÃ¶lye kademeleri, erken yÃ¼kseltme, tamir takÄ±mÄ±, kor bombasÄ±, renkli kor izi ve boya
+alÄ±nÄ±r. Kor Ã¶zÃ¼ Dev yakÄ±nca, kor Ã§emberine sÃ¼rÃ¼ kapatÄ±nca ve ÅŸafaÄŸÄ± gÃ¶rÃ¼nce gelir. ÃœrÃ¼nlerin seviye kilidi ve sÄ±nÄ±rÄ±
+vardÄ±r. GerÃ§ek parayla satÄ±ÅŸ yoktur.
 
 ## Kontroller
 
@@ -36,6 +42,7 @@ Hold out for eight minutes until dawn. Solo or two players on one keyboard. One 
 | Kayma (el freni) | Boşluk ya da Sol Shift | Sağ Shift ya da Enter |
 | Yükseltme seç | 1 / 2 / 3 | |
 | Müzik | M | |
+| Kor bombası (marketten alındıysa) | F | F |
 | Duraklat | Esc | |
 
 Oyun kolu ve dokunmatik düğmeler de var (gerçek cihazla denenmedi).
@@ -80,6 +87,7 @@ Gerçek oyuncuyla, sesle, oyun koluyla ve telefonda denenmedi.
 - `v0.9.0`: çölün kayaları ve sınır duvarı yeni modellerle çizilir; kumda kuru ot öbekleri var. Şafak kapanışında da görünürler.
 - `v0.10.0`: gerçek kayıt sesler: motor, lastik kayması, çarpma ve arkanda yanan kor izinin çıtırtısı.
 - `v0.11.0`: çölde telgraf hattı, çadırlı kamplar ve yanan ateşler, enkaz diplerinde variller, rüzgârla yuvarlanan otlar. Arena kenarında zeminin kararması düzeldi.
+- `v0.12.0`: market aÃ§Ä±ldÄ±: atÃ¶lye buraya taÅŸÄ±ndÄ±; erken yÃ¼kseltme, tamir takÄ±mÄ±, kor bombasÄ±, mavi, yeÅŸil ve mor kor izi, dÃ¶rt araÃ§ boyasÄ± eklendi. Yeni kaynak kor Ã¶zÃ¼; Ã¼rÃ¼nlerin seviye kilidi ve sÄ±nÄ±rÄ± var.
 
 ## Lisans
 
