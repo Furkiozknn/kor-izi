@@ -22,6 +22,7 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Üstten görünümlü ara
   - Yükseltme 1/2/3; Esc duraklat; M müzik.
   - Oyun kolu ve dokunmatik düğmeler var.
 - **Görünüş:** "Kor gecesi". Low-poly toon, gece çölü, far ışığı, toz bulutu, kor parıltısı, son iki dakikada şafak. Palet görünüm kodunda tek yerde (`PAL`).
+- **Ara sahneler:** `sahne.js` (bant, alt yazı, geçme; "bir kez" kaydı tarayıcıda `fo_sahne_kor-izi_*`) ve `index.html`deki "ara sahneler" bölümü. Giriş ilk BAŞLA'da bir kez, menüde Hikâye ile yeniden; ilk Dev (3. dakika) yalnız tek kişide bir kez; şafak her kazanışta, düşüş ilk seferde. Hepsi oyunun kendi modelleriyle canlı çizilir, dokunuş ya da tuş hemen geçer. Deneme kancası `window.__sahne`.
 - **Ses:** kodla motor, lastik, kor çıtırtısı, çarpma, patlak; sürü kalabalıklaştıkça katmanlanan müzik.
 
 ## Testler
@@ -110,3 +111,6 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Üstten görünümlü ara
 
 ## v0.7.2 (23.12.2026)
 - Dar telefon ekranında uzun yazılar kesilmez, iki satıra iner. three.js oyunun kendi klasöründen yüklenir; oyun başka bir siteye bağlı kalmadan açılır.
+
+## v0.8.0 (23.12.2026)
+- Kısa ara sahneler: ilk oyunda giriş, ilk Dev gelişi, şafak ve düşüş kapanışı. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.

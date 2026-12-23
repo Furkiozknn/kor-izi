@@ -112,6 +112,7 @@
   <div class="sira" id="atolye"></div>
   <div class="altsira">
     <button class="btn" id="basla">BAŞLA</button>
+    <button class="btn ikincil" id="hikaye">Hikâye</button>
     <button class="btn ikincil" id="sesBtn">Ses: açık</button>
     <button class="btn ikincil" id="muzBtn">Müzik: açık</button>
     <button class="btn ikincil" id="kadBtn" title="Şafak gördükçe yeni kademe açılır">Kademe</button>
@@ -136,8 +137,9 @@
 </div></div>
 <div id="dokun"><div id="tSol" style="left:16px">◀</div><div id="tSag" style="left:112px">▶</div><div id="tEl" style="right:112px">KAY</div><div id="tGaz" style="right:16px">GAZ</div></div>
 <div id="tDur" title="Duraklat"><i></i><i></i></div>
-<script src="ceviri.js?v=0.7.2"></script>
-<script src="ortak.js?v=0.7.2"></script>
+<script src="ceviri.js?v=0.8.0"></script>
+<script src="ortak.js?v=0.8.0"></script>
+<script src="sahne.js?v=0.8.0"></script>
 <script id="core">
 // ÇEKİRDEK: DOM yok. Araç fiziği (Kızıl Viraj'dan taşındı), kor izi, sürü, yükseltmeler. Sabit adım 1/60, belirlenimci.
 (function () {
@@ -947,7 +949,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape') { if (state === 'play') pause(true); else if (state === 'pause') pause(false); else if (state === 'result') toMenu(); }
   if (e.code === 'KeyR' && (state === 'pause' || state === 'result')) startGame();
   if (e.code === 'KeyM') { save.muzik = !save.muzik; applyAudio(); refreshMenu(); }
-  if (e.code === 'Enter' && state === 'menu') startGame();
+  if (e.code === 'Enter' && state === 'menu') basla();
 });
 addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => { keys.clear(); if (state === 'play') pause(true); });
@@ -1009,11 +1011,12 @@ function onEvents() {
     else if (e.t === 'petrol') { save.petrolGor = 1; const c = game.cars[0], d = Math.hypot(e.x - c.x, e.z - c.z); if (d < 60) { shake = Math.max(shake, 0.22); for (let k = 0; k < 14; k++) { const a = R() * 6.283, q = R() * e.r; fire.emit(e.x + Math.cos(a) * q, 0.3, e.z + Math.sin(a) * q, Math.cos(a) * 3, 6 + R() * 8, Math.sin(a) * 3, 0.6 + R() * 0.4, 1.2, COL.kor2, 0.9, -0.2); } if (AC && popT <= 0.02) { popT = 0.08; noise(0.6, 420, 0.4); tone(75, 0.45, 'sine', 0.3, 0, 38); } } }
     else if (e.t === 'wreck') { shake = 1; note((players > 1 ? (e.car + 1) + '. OYUNCU ' : 'ARAÇ ') + 'DÜŞTÜ', '#ff5a4a', 2.5); if (AC) { noise(0.8, 400, 0.6); tone(50, 0.8, 'sawtooth', 0.3, 0, 25); } const c = game.cars[e.car]; for (let k = 0; k < 40; k++) { dust.emit(c.x, 1, c.z, (R() - 0.5) * 7, 2 + R() * 4, (R() - 0.5) * 7, 2, 2.6, COL.kul, 0.8, 1.5); fire.emit(c.x, 1, c.z, (R() - 0.5) * 8, 3 + R() * 6, (R() - 0.5) * 8, 0.9, 0.5, COL.kor2, 1, 0); } }
     else if (e.t === 'kulyutan') { note('KÜLYUTAN: kora dayanıklı, izini söndürür — EZ!', '#7fe0ff', 3.2); if (AC) tone(130, 0.6, 'square', 0.12, 0, 90); }
+    else if (e.t === 'boss' && e.i >= 0 && players === 1 && Sahne.ilk('kor-izi', 'dev')) devSahnesi(e.i);
     else if (e.t === 'boss') { note('DEV GELİYOR!', '#ff5a4a', 3); shake = 0.6; if (AC) { tone(55, 1.4, 'sawtooth', 0.3, 0, 45); tone(82, 1.4, 'sawtooth', 0.2, 0.1, 70); } }
     else if (e.t === 'wave') { note(e.n >= 7 ? 'SON DAKİKA — ŞAFAK YAKIN' : 'SÜRÜ GELİYOR! (' + e.n + '. saat)', '#ffb347', 2.2); if (AC) tone(220, 0.5, 'triangle', 0.15, 0, 180); }
     else if (e.t === 'gem') { if (AC && popT <= 0) { popT = 0.03; tone(1200 + R() * 400, 0.05, 'sine', 0.05); } }
     else if (e.t === 'drift') { if (e.dur > 2.5) note('UZUN KAYMA ' + e.dur.toFixed(1) + ' sn', '#ffe0a0', 1.2); }
-    else if (e.t === 'win' || e.t === 'lose') { setTimeout(() => showResult(e.t === 'win'), e.t === 'win' ? 600 : 1500); }
+    else if (e.t === 'win' || e.t === 'lose') { setTimeout(() => kapanis(e.t === 'win'), e.t === 'win' ? 600 : 1500); }
   }
 }
 function showResult(won) {
@@ -1028,6 +1031,115 @@ function showResult(won) {
   if (newly.length) rows.push(['Yeni araç', newly.map(a => `<span>${a}</span>`).join(', ')]);
   if (yeniKad) rows.push(['Yeni kademe açıldı', save.kadAcik + ' · sürü daha güçlü, hurda daha bol']);
   $('sonTab').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join(''); show('sonuc');
+}
+
+// ---------- ara sahneler: oyunun kendi araçları, sürüsü ve parçacıkları; yalnız kamera ve gökyüzü sahneye özel ----------
+const gok = (() => {
+  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, uniforms: { uU: { value: new THREE.Color() }, uT: { value: new THREE.Color(0x0b0a1a) }, uG: { value: new THREE.Color() }, uD: { value: new THREE.Vector3(1, 0, 0) }, uY: { value: 1 } },
+    vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform vec3 uU, uT, uG, uD; uniform float uY; varying vec3 vD;
+      void main(){ vec3 d = normalize(vD); float e = max(0.0, d.y), s = max(0.0, dot(d, normalize(uD)));
+        vec3 c = mix(uU, uT, pow(smoothstep(0.0, 0.6, e), 0.55)); c += uG * (smoothstep(0.9965, 0.9975, s) + pow(s, 40.0) * 0.5 + pow(s, 6.0) * 0.28);
+        vec3 q = floor(d * 170.0); float h = fract(sin(dot(q, vec3(12.9898, 78.233, 37.719))) * 43758.5453); c += vec3(0.8, 0.85, 1.0) * uY * step(0.9982, h) * smoothstep(0.03, 0.3, e) * fract(h * 7919.0);
+        gl_FragColor = vec4(c, 1.0);
+        #include <colorspace_fragment>
+      }` });
+  const g = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 16), m); g.renderOrder = -10; g.frustumCulled = false; g.visible = false; scene.add(g); return g;
+})();
+const karis = (a, b, k) => new THREE.Color(a).lerp(new THREE.Color(b), k), yumus = k => k * k * (3 - 2 * k), ara = (a, b, k) => a + (b - a) * k;
+function hava(ufuk, tepe, gunes, yon, yildiz, safak) {   // gökyüzü, sis ve zemin aynı ufuk renginde birleşir
+  const u = gok.material.uniforms; u.uU.value.copy(ufuk); u.uT.value.copy(tepe); u.uG.value.copy(gunes); u.uD.value.set(...yon); u.uY.value = yildiz;
+  scene.fog.color.copy(ufuk); scene.background.copy(ufuk); groundMat.uniforms.uFog.value.copy(ufuk); groundMat.uniforms.uDawn.value = safak; hemi.intensity = 1.25 + safak * 0.8;
+}
+const geceHavasi = () => hava(sisR, new THREE.Color(0x0b0a1a), new THREE.Color(0x3a4468), [-0.5, 0.35, -0.8], 1, 0);
+function bak(x, y, z, hx, hy, hz, fov) {   // dik ekranda açı genişler, özne kadrajda kalır
+  const sx = shake > 0 ? (R() - 0.5) * shake : 0; cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? Math.min(78, fov * 1.55) : fov; cam.updateProjectionMatrix();
+  cam.position.set(x + sx, y + sx * 0.6, z); cam.lookAt(hx, hy, hz); gok.position.copy(cam.position);
+}
+function sahneCiz(dt, sicak) {
+  shake = Math.max(0, shake - dt * 1.2); updateCars(dt); updateFoes(game.t); syncTrail(game); syncPools(game); if (sicak) trailEmbers(game);
+  trailMat.uniforms.uT.value = glowMat.uniforms.uT.value = game.t; trailMat.uniforms.uL.value = glowMat.uniforms.uL.value = game.trailLife(); dust.step(dt, -0.15); fire.step(dt, 1.5);
+  for (const i of [0, 1]) { const c = game.cars[i]; if (c) groundMat.uniforms.uCar.value[i].set(c.x, c.z, c.h, c.alive ? 1 : 0); else groundMat.uniforms.uCar.value[i].w = 0; }
+  if (AC) setEngine(0, game.cars[0], state === 'sahne' && game.cars[0].speed() > 1);
+}
+function sahneAc(l, bitti, koru) {
+  state = 'sahne'; show(null); $('hud').classList.remove('on'); $('dokun').classList.remove('on'); for (const k in touch) touch[k] = false; $('acil').style.opacity = 0; engOff();
+  gok.visible = true; scene.fog.near = 110; scene.fog.far = 520; shake = 0;
+  Sahne.oyna(l, { koru, bitti: () => { gok.visible = false; scene.fog.near = 70; scene.fog.far = 190; shake = 0; engOff(); scene.fog.color.copy(sisR); scene.background.copy(sisR); groundMat.uniforms.uFog.value.copy(sisR); groundMat.uniforms.uDawn.value = 0; hemi.intensity = 1.25; last = performance.now(); bitti(); } });
+}
+// kumdan yükselme: sürünün örnek matrislerinde yalnız yükseklik değişir
+function gomulu(tur, y) { const m = foeMesh[tur].instanceMatrix; for (let k = 0; k < foeMesh[tur].count; k++) m.array[k * 16 + 13] += y(k); m.needsUpdate = true; }
+const toz = (x, z, n, g) => { for (let k = 0; k < n; k++) dust.emit(x + (R() - 0.5) * g, 0.2, z + (R() - 0.5) * g, (R() - 0.5) * 2, 0.8 + R() * 2, (R() - 0.5) * 2, 1 + R(), 1 + g * 0.12, COL.toz[(R() * 3) | 0], 0.4, 1.6); };
+
+function girisSahnesi(bitti) {
+  const g = game = new C.Game({ cars: [save.arac], seed: 11, saha: save.saha }), c = g.cars[0]; demo = null;
+  g.rocks = g.rocks.filter(r => !(Math.abs(r.z) < 26 && r.x > -60 && r.x < 130)); g.pools = g.pools.filter(p => Math.hypot(p.x, p.z) > 60); g.spawnTick = g.gemsTick = () => { }; c.hp = c.maxHp = 1e9;
+  buildWorld(g); resetTrail(); dust.clear(); fire.clear(); for (const m of carsV) scene.remove(m.g); const m = makeCar(save.arac, PAL.arac[save.arac]); scene.add(m.g); carsV = [m]; runStats = { iz: 0, ezme: 0, patlak: 0 };
+  const koy = (x, z, h, v) => { c.x = x; c.z = z; c.h = h; c.vf = v; c.vl = c.r = c.st = 0; c.dm = false; c.lastW = null; }, sil = () => { g.f.alive.fill(0); g.nAlive = 0; }, suru = (n, x, z, gx, gz) => { for (let k = 0; k < n; k++) g.spawn(k % 7 === 6 ? 1 : 0, x + (R() - 0.5) * gx, z + (R() - 0.5) * gz); };
+  let birikim = 0; const sur = (dt, inp) => { birikim = Math.min(birikim + dt, 0.1); while (birikim >= DT) { birikim -= DT; g.step([inp]); g.f.hitT.forEach((v, i) => { if (v < 0) g.f.hitT[i] = 0; }); onEvents(); } };
+  let kam = null, m4 = [0, 0];
+  // aracı önünden ya da arkasından yumuşak izleyen kamera (ön: ilerisindeki uzaklık, yan: sağa kayma)
+  const izle = (dt, hiz, on, yan, y, geri, fov) => { const w = C.worldV(c), v = Math.hypot(w[0], w[1]) || 1, ux = w[0] / v, uz = w[1] / v, q = [c.x + ux * on - uz * yan, c.z + uz * on + ux * yan]; if (!kam) kam = q; const e = 1 - Math.exp(-hiz * dt); kam = [ara(kam[0], q[0], e) + w[0] * dt * 0.8 * (1 - e), ara(kam[1], q[1], e) + w[1] * dt * 0.8 * (1 - e)]; bak(kam[0], y, kam[1], c.x - ux * geri, 1.2, c.z - uz * geri, fov); };
+  sahneAc([
+    { sure: 3.8, yazi: 'Güneş battı. Şafağa sekiz saat var.', gir() { koy(-26, 0, 0, 17); }, kare(k, t, dt) {
+      sur(dt, { t: 0.45, b: 0, s: 0, h: 0 }); const g0 = yumus(k);
+      hava(karis(0xc4562c, PAL.sis, g0), karis(0x2a1c44, 0x0b0a1a, g0), karis(0xff9a4a, 0x2a0c08, g0), [1, 0.05 - g0 * 0.09, innerWidth < innerHeight ? -0.12 : 0.12], g0, 0.5 * (1 - g0));
+      sahneCiz(dt); bak(c.x - ara(9, 15, g0), ara(2.2, 3.4, g0), 4.6, c.x + 9, 2.4, -0.6, 46); } },
+    { sure: 3.4, yazi: 'Karanlık çökünce kumun altındakiler uyandı.', gir() { koy(-200, 0, 0, 0); sil(); suru(34, -7, 0, 20, 19); if (AC) { tone(55, 2.6, 'sawtooth', 0.16, 0, 70); noise(2.2, 300, 0.25); } shake = 0.25; }, kare(k, t, dt) {
+      g.t += dt; geceHavasi(); sahneCiz(dt); const f = g.f; for (let i = 0; i < 34; i++) if (R() < 0.10 * (1 - k)) toz(f.x[i], f.z[i], 1, 1.4);
+      for (const tur of [0, 1]) gomulu(tur, i => -2.9 * (1 - yumus(C.clamp((t - 0.15 - (i * 7 % 11) * 0.09) / 1.7, 0, 1))));
+      bak(ara(12.5, 8.6, k), ara(1.1, 1.7, k), ara(-2.4, 1.2, k), -6, 1.9, 0, 42); } },
+    { sure: 3.8, yazi: 'Tek silahın lastiklerin: kaydıkça arkanda kor kalır.', gir() { sil(); koy(-30, -7, 0.05, 23); suru(22, 4, 3, 26, 15); kam = null; }, kare(k, t, dt) {
+      sur(dt, t < 0.35 ? { t: 1, b: 0, s: -0.2, h: 0 } : { t: 0.8, b: 0, s: 0.62, h: t < 3 ? 1 : 0 }); geceHavasi(); sahneCiz(dt, true);
+      izle(dt, 3.2, 13, 8.5, ara(3.4, 5.2, k), 7, 46); } },   // önden: araç bize kayar, korda yananlar arkasında kalır
+    { sure: 3.6, yazi: 'Ama kor onları çağırır da. Durma!', gir() { const w = C.worldV(c), a = Math.atan2(w[1], w[0]); m4 = [c.x + Math.cos(a + 0.5) * 13, c.z + Math.sin(a + 0.5) * 13]; for (let q = 0; q < 74; q++) { const b = R() * 6.283, u = 24 + R() * 26; g.spawn(q % 5 === 4 ? 1 : 0, m4[0] + Math.cos(b) * u, m4[1] + Math.sin(b) * u); } if (AC) tone(220, 0.8, 'triangle', 0.14, 0.2, 130); }, kare(k, t, dt) {
+      sur(dt, { t: 0.7, b: 0, s: 0.95, h: 1 }); geceHavasi(); sahneCiz(dt, true); const y = yumus(k);
+      bak(m4[0] - 4, ara(20, 40, y), m4[1] + ara(24, 34, y), ara(c.x, m4[0], 0.45 + y * 0.4), 0, ara(c.z, m4[1], 0.45 + y * 0.4), 50); } },
+  ], () => { engOff(); bitti(); });
+}
+function basla() { if (Sahne.ilk('kor-izi', 'giris')) girisSahnesi(() => startGame()); else startGame(); }
+window.__sahne = { giris: () => girisSahnesi(toMenu), dev: i => devSahnesi(i), son: w => kapanis(w, true) };
+
+// ilk Dev (3. saat): oyun durur, kamera devin çıkışını gösterir; yalnız tek kişide ve bir kez
+function devSahnesi(i) {
+  const g = game, f = g.f, c = g.cars[0], x = f.x[i], z = f.z[i], v = [f.vx[i], f.vz[i]]; let a = Math.atan2(c.z - z, c.x - x);
+  const engel = b => g.rocks.some(r => { for (let d = 4; d < 22; d += 3) if (Math.hypot(x + Math.cos(b) * d - r.x, z + Math.sin(b) * d - r.z) < r.r + 2.5) return true; return false; });
+  for (const s of [0, 0.5, -0.5, 1, -1, 1.6, -1.6]) if (!engel(a + s)) { a += s; break; }
+  const dx = Math.cos(a), dz = Math.sin(a); let k3 = 0; for (let j = 0; j < i; j++) if (f.alive[j] && f.type[j] === 3) k3++;
+  sahneAc([
+    { sure: 3.4, yazi: 'Üçüncü saat. Kumun altından Dev çıktı.', gir() { shake = 1; f.vx[i] = dx * 0.4; f.vz[i] = dz * 0.4; if (AC) { tone(55, 2.4, 'sawtooth', 0.3, 0, 42); noise(1.8, 260, 0.45); } }, kare(k, t, dt) {
+      const y = yumus(C.clamp(t / 1.9, 0, 1)); if (t < 1.9) { shake = Math.max(shake, 0.5); toz(x, z, 4, 7); } geceHavasi(); sahneCiz(dt); gomulu(3, q => q === k3 ? -11 * (1 - y) : 0);
+      bak(x + dx * ara(19, 14, k), ara(1.6, 2.2, k), z + dz * ara(19, 14, k), x, ara(3.4, 6.4, y), z, 48); } },
+    { sure: 3, yazi: 'Bir iz yetmez. Çevresinde dön, onu korda tut.', gir() { shake = 0.3; }, kare(k, t, dt) {
+      geceHavasi(); sahneCiz(dt); const b = Math.atan2(z - c.z, x - c.x), p = ara(15, 12, k); bak(c.x - Math.cos(b - 0.25) * p, ara(5, 6.2, k), c.z - Math.sin(b - 0.25) * p, ara(c.x, x, 0.55), 2.6, ara(c.z, z, 0.55), 46); } },
+  ], () => { f.vx[i] = v[0]; f.vz[i] = v[1]; state = 'play'; $('hud').classList.add('on'); $('dokun').classList.toggle('on', isTouch); acc = 0; note('DEV GELİYOR!', '#ff5a4a', 3); }, 0.8);
+}
+
+// kapanış: şafak her kazanışta, düşüş yalnız ilk kez (hızlı yeniden deneyen beklemesin)
+function kapanis(won, zorla) {
+  if (state === 'menu' || !game) return; if (!won && !zorla && !Sahne.ilk('kor-izi', 'dusus')) return showResult(false);
+  const g = game, f = g.f, c = g.cars.find(q => q.alive) || g.cars[g.cars.length - 1], x0 = c.x, z0 = c.z; let yakin = [];
+  for (let i = 0; i < g.NF; i++) if (f.alive[i]) yakin.push([Math.hypot(f.x[i] - c.x, f.z[i] - c.z), i]); yakin.sort((p, q) => p[0] - q[0]);
+  const t0 = g.t, son = () => { g.t = t0; showResult(won); };   // sahne süreyi uzatmaz
+  if (won) {
+    const h = c.h, dx = Math.cos(h), dz = Math.sin(h), gun = k => hava(karis(PAL.safak, 0xf0a060, k), karis(0x3a2c5a, 0x6f8fc0, k), karis(0xff8a3a, 0xffd08a, k), [dx, ara(0.02, 0.16, k), dz], 0.6 * (1 - k), 1); c.vf = Math.max(6, c.vf); c.vl = c.r = 0;
+    const sur = (dt, gaz) => { c.inp = { t: gaz, b: 0, s: 0, h: 0 }; c.physics(dt / 2, 1); c.physics(dt / 2, 1); g.collideCar(c); };
+    sahneAc([
+      { sure: 4, yazi: 'Güneş doğdu. Sürü olduğu yerde küle döndü.', gir() { if (AC) { tone(262, 2.6, 'triangle', 0.14); tone(330, 2.6, 'triangle', 0.12, 0.25); tone(392, 2.8, 'triangle', 0.12, 0.5); } }, kare(k, t, dt) {
+        g.t += dt; sur(dt, 0.15); gun(yumus(k) * 0.75); while (yakin.length && t > 0.7 && R() < 0.75) { const i = yakin.splice((R() * Math.min(12, yakin.length)) | 0, 1)[0][1]; if (!f.alive[i]) continue; f.alive[i] = 0; g.nAlive--; const s = f.type[i] === 3 ? 4 : 1; for (let q = 0; q < 9 * s; q++) dust.emit(f.x[i] + (R() - 0.5) * s, 0.4 + R() * 1.8 * s, f.z[i] + (R() - 0.5) * s, 1 + R() * 2, 0.6 + R() * 1.6, (R() - 0.5) * 2, 1.4 + R(), 0.9 * s, COL.kul, 0.8, 1.1); for (let q = 0; q < 3; q++) fire.emit(f.x[i], 1 + R(), f.z[i], R() - 0.5, 1.5 + R() * 2, R() - 0.5, 0.8, 0.28, COL.kor, 1, -0.2); }
+        sahneCiz(dt); bak(c.x - dx * ara(15, 12, k) - dz * 5, ara(2.4, 3.2, k), c.z - dz * ara(15, 12, k) + dx * 5, c.x + dx * 12, ara(3.4, 4.2, k), c.z + dz * 12, 50); } },
+      { sure: 3.6, yazi: 'Bu geceyi sen bitirdin. Çöl yine kararacak.', gir() { for (const [, i] of yakin) f.alive[i] = 0; g.nAlive = 0; yakin = []; }, kare(k, t, dt) {
+        g.t += dt; sur(dt, 0.7); gun(0.75 + yumus(k) * 0.25); sahneCiz(dt); const p = ara(10, 30, yumus(k)); bak(c.x - dx * p + dz * 3, ara(3, 9, yumus(k)), c.z - dz * p - dx * 3, c.x + dx * 22, ara(3, 5, k), c.z + dz * 22, 46); } },
+    ], son, 0.6);
+  } else {
+    const a0 = R() * 6.28; sahneAc([
+      { sure: 3.2, yazi: 'Motor sustu. Sürü çevreni sardı.', gir() { if (AC) { tone(90, 1.6, 'sawtooth', 0.2, 0, 28); noise(1.2, 300, 0.3); } }, kare(k, t, dt) {
+        g.t += dt * 0.7; for (const [d, i] of yakin.slice(0, 40)) { const ex = c.x - f.x[i], ez = c.z - f.z[i], e = Math.hypot(ex, ez) || 1, v = e > 3.4 ? 1.7 : 0.35; f.vx[i] = ex / e * v; f.vz[i] = ez / e * v; if (e > 3.4) { f.x[i] += f.vx[i] * dt; f.z[i] += f.vz[i] * dt; } }
+        geceHavasi(); sahneCiz(dt); if (k < 0.55) carsV[c.idx].light.intensity = R() < 0.5 ? 26 * (1 - k) : 0; const a = a0 + k * 0.5, p = ara(13, 9.5, k); bak(c.x + Math.cos(a) * p, ara(3, 2.3, k), c.z + Math.sin(a) * p, c.x, 1.5, c.z, 46); } },
+      { sure: 3.2, yazi: 'Ama lastik izin hâlâ sıcak. Bir gece daha.', kare(k, t, dt) {
+        g.t += dt * 0.4; geceHavasi(); sahneCiz(dt); for (let q = 0; q < 2; q++) fire.emit(c.x + (R() - 0.5) * 3, 0.4, c.z + (R() - 0.5) * 3, R() - 0.5, 1.4 + R() * 2.4, R() - 0.5, 1.2, 0.34, COL.kor, 1, -0.1); const y = yumus(k), a = a0 + 0.5 + k * 0.3; bak(c.x + Math.cos(a) * ara(9, 22, y), ara(4, 30, y), c.z + Math.sin(a) * ara(9, 22, y), c.x, 0.6, c.z, 48); } },
+    ], son, 0.6);
+  }
 }
 
 // ---------- kare ----------
@@ -1124,10 +1236,12 @@ function frame(now) {
   if (state === 'play' && game) {
     acc += dtr; let n = 0;
     while (acc >= DT && n < 5) { acc -= DT; n++;
-      const inp = window.__inp || game.cars.map((c, p) => inputFor(p, players)); game.step(inp); onEvents();
+      const inp = window.__inp || game.cars.map((c, p) => inputFor(p, players)); game.step(inp); onEvents(); if (state === 'sahne') { acc = 0; break; }
       if (game.choice) { showChoice(); acc = 0; break; } if (game.over) break; }
     if (state === 'play' && game.over && !runStats.done) { runStats.done = true; }
   }
+  if (state === 'sahne') Sahne.kare(dtr);
+  if (state === 'sahne') { renderer.render(scene, cam); return; }   // kamerayı ve sürüyü sahnenin karesi yürüttü
   const tB = performance.now();
   if (game && state !== 'menu') {
     updateCars(dtr); updateFoes(game.t); syncTrail(game); syncPools(game);
@@ -1187,7 +1301,8 @@ function refreshMenu() {
 function fitScreens() {
   for (const k of document.querySelectorAll('.ekran.on > .kutu, #secim.on > div')) { k.style.transform = ''; const s = Math.min(1, (innerHeight - (innerHeight > innerWidth ? 52 : 12)) / k.offsetHeight, (innerWidth - 12) / k.offsetWidth); if (s < 1) k.style.transform = 'scale(' + s.toFixed(3) + ')'; }
 }
-$('basla').onclick = () => { audioInit(); startGame(); };
+$('basla').onclick = () => { audioInit(); basla(); };
+$('hikaye').onclick = () => { audioInit(); girisSahnesi(toMenu); };
 $('kadBtn').onclick = () => { save.kad = (save.kad + 1) % (save.kadAcik + 1); persist(); tone(660 + save.kad * 80, 0.08, 'square', 0.08); refreshMenu(); };
 $('sesBtn').onclick = () => { save.ses = !save.ses; applyAudio(); refreshMenu(); };
 $('muzBtn').onclick = () => { save.muzik = !save.muzik; audioInit(); applyAudio(); refreshMenu(); };

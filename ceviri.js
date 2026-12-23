@@ -181,6 +181,18 @@ window.CEVIRI = [
   ["Bir yükseltme seç", "Pick an upgrade"],
   ["Kademe: # (sürü +%#)", "Tier: # (horde +#%)"],
   ["Kademe: normal", "Tier: normal"],
+  ["Geç", "Skip"],
+  ["Hikâye", "Story"],
+  ["Güneş battı. Şafağa sekiz saat var.", "The sun is down. Dawn is eight hours away."],
+  ["Karanlık çökünce kumun altındakiler uyandı.", "When darkness fell, the ones under the sand woke up."],
+  ["Tek silahın lastiklerin: kaydıkça arkanda kor kalır.", "Your tires are your only weapon: every drift leaves embers behind."],
+  ["Ama kor onları çağırır da. Durma!", "But the embers also call them. Don't stop!"],
+  ["Üçüncü saat. Kumun altından Dev çıktı.", "The third hour. A Giant rose from under the sand."],
+  ["Bir iz yetmez. Çevresinde dön, onu korda tut.", "One trail won't do. Circle it and keep it in the embers."],
+  ["Güneş doğdu. Sürü olduğu yerde küle döndü.", "The sun came up. The horde turned to ash where it stood."],
+  ["Bu geceyi sen bitirdin. Çöl yine kararacak.", "You saw this night through. The desert will go dark again."],
+  ["Motor sustu. Sürü çevreni sardı.", "The engine died. The horde closed in."],
+  ["Ama lastik izin hâlâ sıcak. Bir gece daha.", "But your tire tracks are still warm. One more night."],
 ];
 // Parmakla oynanırken: [Türkçe metin, dokunmatikte Türkçesi, dokunmatikte İngilizcesi].
 window.DOKUNMA = [
