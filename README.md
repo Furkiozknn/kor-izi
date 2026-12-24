@@ -95,6 +95,7 @@ Android tablette denendi (Galaxy Tab A7). Gerçek oyuncuyla, oyun koluyla ve tel
 - `v0.14.1`: oyun uzun süre arkada bekleyip dönünce araba gölgesi ve far ışığı silinmez; en büyük yazı boyunda market başlığındaki sayı kapatma düğmesinin altında kalmaz.
 - `v0.15.0`: araç düşünce nedeni ve ne yapman gerektiği yazar. İlk gece bir yükseltmeye ve bir kor özüne yeter. Markette ürün alınca düğme yerinden oynamaz.
 - `v0.15.1`: duraklatınca, seviye seçerken ve gece bitince ipucu yazısı başlığın üstüne binmez; yan tutulan küçük telefonda duraklat düğmesinin altına girmez.
+- `v0.16.0`: marketteki her ürünün artık oyunun içinden çekilmiş resmi var. Atölye, gece çantası, kor renkleri ve boyaların ne yaptığı okumadan anlaşılır; kilit, kademe ve stok resmin üstünde görünür.
 
 ## Lisans
 

@@ -163,10 +163,10 @@
 <div id="sayac"></div>
 <div id="err" role="alert"></div>
 <div id="tDur" title="Duraklat"><i></i><i></i></div>
-<script src="ceviri.js?v=0.15.1"></script>
-<script src="ortak.js?v=0.15.1"></script>
-<script src="sahne.js?v=0.15.1"></script>
-<script src="market.js?v=0.15.1"></script>
+<script src="ceviri.js?v=0.16.0"></script>
+<script src="ortak.js?v=0.16.0"></script>
+<script src="sahne.js?v=0.16.0"></script>
+<script src="market.js?v=0.16.0"></script>
 <script id="core">
 // ÇEKİRDEK: DOM yok. Araç fiziği (Kızıl Viraj'dan taşındı), kor izi, sürü, yükseltmeler. Sabit adım 1/60, belirlenimci.
 (function () {
@@ -1455,7 +1455,7 @@ function izUygula() {
 }
 const ATOLYE_EN = { govde: ['Sturdy hull', 'Hull +12% per tier.'], kor: ['Ember mix', 'Trail damage +10% per tier.'], motor: ['Tuned engine', 'Power +6% per tier.'], miknatis: ['Scrap magnet', 'Pickup range +25% and scrap +8% per tier.'] }, IKONU = { govde: 'kalkan', kor: 'alev', motor: 'motor', miknatis: 'miknatis' };
 Market.kur({
-  adim: 100, seviyeAd: ['Çöl seviyesi', 'Desert level'], paralar: [{ id: 'hurda', ad: ['hurda', 'scrap'], renk: '#6de0ff' }, { id: 'oz', ad: ['kor özü', 'ember cores'], renk: '#ff7a2f' }],
+  adim: 100, seviyeAd: ['Çöl seviyesi', 'Desert level'], paralar: [{ id: 'hurda', ad: ['hurda', 'scrap'], renk: '#6de0ff', gorsel: 'market/p-hurda.webp' }, { id: 'oz', ad: ['kor özü', 'ember cores'], renk: '#ff7a2f', gorsel: 'market/p-oz.webp' }],
   renk: { perde: 'rgba(8,5,14,.72)', zemin: '#1b1428', kart: 'rgba(255,241,224,.05)', cizgi: 'rgba(255,241,224,.16)', metin: '#fff1e0', vurgu: '#ffb347', vurguYazi: '#2a1408', uyari: '#ff9d7a' },
   gruplar: [{ id: 'atolye', ad: ['Atölye', 'Workshop'], not: ['Kalıcı geliştirmeler, her gecede çalışır.', 'Permanent upgrades that work every night.'] }, { id: 'gece', ad: ['Gece çantası', 'Night kit'], not: ['Gece başına her birinden en çok bir tane kullanılır.', 'At most one of each is used per night.'] }, { id: 'kor', ad: ['Kor renkleri', 'Ember colours'] }, { id: 'boya', ad: ['Araç boyası', 'Car paint'] }],
   nasil: ['Hurda düşmanlardan düşer. Kor özü kazanmak için Dev yak (+3), en az beş düşmanı kor çemberine kapat (+1) ya da şafağı gör (+5). Topladığın her hurda çöl seviyeni de yükseltir. Hurda ve kor özü gerçek para değildir.', 'Enemies drop scrap. Earn ember cores by burning a Giant (+3), trapping five or more enemies in an ember ring (+1) or reaching dawn (+5). All scrap you collect also raises your desert level. Scrap and ember cores are not real money.'],
@@ -1470,7 +1470,7 @@ Market.kur({
     { id: 'boyaKizil', grup: 'boya', kd: 'n', yer: 'boya', renk: '#c22a2a', boya: 0xc22a2a, ad: ['Kızgın demir', 'Red-hot iron'], acik: ['Korun içinden çıkmış gibi.', 'As if it rolled out of the embers.'], fiyat: [{ hurda: 180 }], sv: [3] },
     { id: 'boyaKemik', grup: 'boya', kd: 'a', yer: 'boya', renk: '#efe6d2', boya: 0xefe6d2, ad: ['Kemik beyazı', 'Bone white'], acik: ['Karanlıkta aracını kaybetmezsin.', 'You never lose your car in the dark.'], fiyat: [{ hurda: 300 }], sv: [5] },
     { id: 'boyaGece', grup: 'boya', kd: 'e', yer: 'boya', renk: '#3a3560', boya: 0x4a4390, ad: ['Kademe laciverti', 'Tier navy'], acik: ['Kor kademesini açanlara.', 'For those who unlocked ember tiers.'], fiyat: [{}], sv: [1], kosul: () => save.kadAcik >= 2 ? null : ['Kor kademesi 2 gerekir', 'Needs ember tier 2'] },
-  ]),
+  ]).map(u => ({ ...u, gorsel: 'market/' + u.id + '.webp' })),   // her ürünün oyunun kendi çizimiyle resmi
   kayit: () => save.market, kaydet: () => { for (const u of C.ATOLYE) save.at[u.id] = save.market.al[u.id] || 0; persist(); }, xp: () => save.hurda, cuzdan: () => ({ hurda: save.cuzdan, oz: save.oz }), ode: f => { save.cuzdan -= f.hurda || 0; save.oz -= f.oz || 0; },
   ses: t => { audioInit(); if (t === 'al') { tone(660, 0.1, 'square', 0.1); tone(990, 0.2, 'square', 0.1, 0.08); } else tone(520, 0.1, 'triangle', 0.14); }, degisti: izUygula, kapandi: refreshMenu,
 });
