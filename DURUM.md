@@ -1,4 +1,4 @@
-# Kor İzi (18. Drift Kaçış) — durum (24 Ara 2026, v0.16.0)
+# Kor İzi (18. Drift Kaçış) — durum (25 Ara 2026, v0.16.1)
 
 Tek `index.html`, three.js 0.160 (`three/` klasörü). Üstten görünümlü araçla hayatta kalma: kay, arkanda kor izi bırak, sürüyü yak, şafağa (8 dakika) kadar dayan.
 
@@ -174,6 +174,9 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Üstten görünümlü ara
 ## v0.16.0 (24.12.2026)
 - Marketteki her ürünün artık oyunun içinden çekilmiş resmi var. Atölye, gece çantası, kor renkleri ve boyaların ne yaptığı okumadan anlaşılır; kilit, kademe ve stok resmin üstünde görünür.
 - GitHub ve itch.io'da yayında (24.12.2026), Google Play'e yüklenmedi. Resimler `market/`; üreten: `D:\Claude Code\yayin\araclar\market-gorsel.mjs`. Ürün, fiyat ve kural aynı.
+
+## v0.16.1 (25.12.2026)
+- Gece bitince kapanış sahnesi sürerken oyun kapansa da kazanılan hurda, kor özü ve şafak yazılır. Sönen bir iz parçası eski izlerin sürüyü yakmasını artık kesmez. Bütün yükseltmeler doluyken oyun boş seçim ekranında kilitlenmez; İngilizcede kalan metinler çevrildi.
 
 ## Sonraki güncelleme (liste, 24.12.2026)
 
