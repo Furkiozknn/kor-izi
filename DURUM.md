@@ -191,7 +191,7 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Üstten görünümlü ara
 - İlk seviye 30. saniyeye çekilsin; mavi hurdanın toplanacağı ilk düşüşte gösterilsin.
 - 2., 4. ve 6. dakikaya küçük ödüllü ara hedef; en üst kademenin şafağına ayrı kapanış ve unvan. Bozuk kayıtta alan denetimi.
 
-## İlk dakika düzeltmeleri (25.12.2026, taslak PR, yayınlanmadı)
+## İlk dakika düzeltmeleri (25.12.2026, v0.16.2 ile yayında)
 - İlk gece rehberi (`rehber`): gaz, dönerken kayma, korun ne yaptığı, mavi hurda. Sıradaki yazıya ancak yapınca geçer; 10 düşman yakmış oyuncuya ve iki kişilik kipe çıkmaz. Önceden tek ipucu 3,5 saniye duruyor, hangi düğmeye basılacağını söylemiyordu; hiçbir şey yapmayan oyuncu 20. saniyede düşüyordu.
 - Rehberli gecede ilk seviye 11 yerine 6 parça ister. Benzetilen acemiyle ilk yükseltme kartı 42-60. saniyeden 35-49. saniyeye geldi. Öteki geceler ve `xpNeed` aynı.
 - 844x390 ve 390x844'te dokunma benzetimiyle, 1280x720'de tuşla, Türkçe ve İngilizce denendi; gerçek telefonda denenmedi.
