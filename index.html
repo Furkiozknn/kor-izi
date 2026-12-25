@@ -469,7 +469,7 @@ Game.prototype.addTrail = function (x1, z1, x2, z2, own) {
 // iz parçaları (yaşayan) için kaba sorgu: son TN parçadan yakın olanlar (ızgara yerine doğrudan; TN küçük)
 Game.prototype.trailNear = function (x, z, r) {
   const out = [], T = this.tr, L = this.trailLife(), n = Math.min(this.tHead, this.TN);
-  for (let i = 0; i < n; i++) { const k = (this.tHead - 1 - i) % this.TN; if (this.t - T.t0[k] > L) break; const mx = (T.x1[k] + T.x2[k]) / 2, mz = (T.z1[k] + T.z2[k]) / 2; if (Math.abs(mx - x) < r + 2 && Math.abs(mz - z) < r + 2) out.push(k); }
+  for (let i = 0; i < n; i++) { const k = (this.tHead - 1 - i) % this.TN; if (this.t - T.t0[k] > L) continue; const mx = (T.x1[k] + T.x2[k]) / 2, mz = (T.z1[k] + T.z2[k]) / 2; if (Math.abs(mx - x) < r + 2 && Math.abs(mz - z) < r + 2) out.push(k); }
   return out;
 };
 Game.prototype.buildGrid = function () {
@@ -477,7 +477,7 @@ Game.prototype.buildGrid = function () {
   for (let i = 0; i < this.NF; i++) if (f.alive[i]) { const gx = clamp(Math.floor((f.x[i] + ARENA) / CELL), 0, GW - 1), gz = clamp(Math.floor((f.z[i] + ARENA) / CELL), 0, GW - 1), g = gz * GW + gx; this.next[i] = this.grid[g]; this.grid[g] = i; }
   // canlı iz parçalarının hücre listesi (düşman sorgusu için)
   const T = this.tr, L = this.trailLife(), n = Math.min(this.tHead, this.TN); this.tcell = new Map();
-  for (let i = 0; i < n; i++) { const k = (this.tHead - 1 - i) % this.TN; if (this.t - T.t0[k] > L) break; const gx = Math.floor(((T.x1[k] + T.x2[k]) / 2 + ARENA) / CELL), gz = Math.floor(((T.z1[k] + T.z2[k]) / 2 + ARENA) / CELL), g = gz * GW + gx; let a = this.tcell.get(g); if (!a) this.tcell.set(g, a = []); a.push(k); }
+  for (let i = 0; i < n; i++) { const k = (this.tHead - 1 - i) % this.TN; if (this.t - T.t0[k] > L) continue; const gx = Math.floor(((T.x1[k] + T.x2[k]) / 2 + ARENA) / CELL), gz = Math.floor(((T.z1[k] + T.z2[k]) / 2 + ARENA) / CELL), g = gz * GW + gx; let a = this.tcell.get(g); if (!a) this.tcell.set(g, a = []); a.push(k); }
 };
 Game.prototype.buildRocks = function () {
   // kaya ızgarası (sabit; ilk adımda kurulur): düşman başına tüm kayaları taramamak için
@@ -561,12 +561,12 @@ Game.prototype.gemsTick = function () {
     if (got) { this.gems.splice(g, 1); this.xp += o.v; this.scrap += o.v * (1 + 0.08 * this.at.miknatis) * kademeScrap(this.kad); this.ev({ t: 'gem' }); }
   }
   if (this.gems.length > 400) this.gems.splice(0, this.gems.length - 400);
-  if (this.xp >= this.need) { this.xp -= this.need; this.level++; this.need = xpNeed(this.level); this.choice = this.offer(); this.ev({ t: 'level', lv: this.level }); }
+  if (this.xp >= this.need) { this.xp -= this.need; this.level++; this.need = xpNeed(this.level); this.choice = this.offer(); if (this.choice) this.ev({ t: 'level', lv: this.level }); }
 };
 Game.prototype.offer = function () {
   const pool = UPS.filter(u => this.up[u.id] < u.max && (u.id !== 'tamir' || this.cars.some(c => c.alive && c.hp < c.maxHp * 0.8)));
   const out = []; while (out.length < 3 && pool.length) out.push(pool.splice(Math.floor(this.rng() * pool.length), 1)[0].id);
-  return out;
+  return out.length ? out : null;   // her yükseltme doluysa boş seçim ekranı açılmaz
 };
 Game.prototype.choose = function (k) {
   if (!this.choice) return false; const id = this.choice[k]; if (!id) return false;
@@ -1188,17 +1188,22 @@ function onEvents() {
   }
 }
 const NEDEN = { pence: 'Sürü üstüne üşüştü. Yavaşlayınca yakalarlar, hızını koru.', carpma: 'İri bir düşmana tosladın. Onu korla yak, üstüne sürme.', kaya: 'Kayaya çarptın. Kaymaya başlamadan önüne bak.', duvar: 'Saha kenarına çarptın. Kenarda dönüş için yer bırak.', patlak: 'Lastiğin kendi korunun üstünde patladı. Sıcak izinden uzak dur.' };
-function showResult(won) {
-  if (state === 'menu') return; state = 'result'; engOff(); const v = game.verildi || [0, 0];   // yarıda bırakırken önceden yazılan pay
+// Kazanç ve rekor kapanış sahnesinden önce yazılır: sahnede sekme kapanırsa gece boşa gitmez
+function sonucYaz(won) {
+  if (game.sonuc) return game.sonuc; const v = game.verildi || [0, 0];   // yarıda bırakırken önceden yazılan pay
   const winB = Math.round(300 * C.kademeScrap(game.kad)), before = save.hurda - v[0], pay = !save.ilkPay && game.t > 20; let earned = Math.round(game.scrap) + (won ? winB : 0), yeniKad = false;
   const ilkEk = pay && Math.max(0, 100 - save.cuzdan + v[0] - earned); if (pay) { save.ilkPay = 1; earned += ilkEk; }   // ilk gece en az bir yükseltmeye ve bir kor özüne yeter
   if (won) { if (game.kad > save.enKad) save.enKad = game.kad; if (game.kad === save.kadAcik && save.kadAcik < C.KADEME_MAX) { save.kadAcik++; save.kad = save.kadAcik; yeniKad = true; } } const sv = Market.seviye(), oz = Math.max(ozu() + (won ? 5 + game.kad : 0), pay ? 1 : 0); save.oz += oz - v[1]; save.hurda += earned - v[0]; save.cuzdan += earned - v[0]; game.kapandi = true;
   const newly = C.CARS.filter((c, i) => before < c.acil && save.hurda >= c.acil).map(c => c.ad);
   if (game.t > save.enUzun) save.enUzun = game.t; if (game.kills > save.enCok) save.enCok = game.kills; if (won) save.sabah++; persist();
+  return game.sonuc = { winB, ilkEk, earned, yeniKad, oz, newly, seviye: Market.seviye() > sv };
+}
+function showResult(won) {
+  if (state === 'menu') return; state = 'result'; engOff(); const { winB, ilkEk, earned, yeniKad, oz, newly, seviye } = sonucYaz(won);
   $('sonBas').textContent = won ? (game.kad ? 'KADEME ' + game.kad + ' ŞAFAĞI' : 'ŞAFAK SÖKTÜ') : 'ARAÇ DÜŞTÜ'; $('sonBas').style.color = won ? 'var(--kor)' : 'var(--kirmizi)';
   $('sonAlt').textContent = won ? 'Sürü güneşle küle döndü. Hayatta kaldın.' : 'Şafağa ' + C.fmtTime(C.WIN_T - game.t) + ' kalmıştı.'; $('sonNeden').textContent = !won && NEDEN[game.neden] || '';
   const rows = [['Dayanılan süre', C.fmtTime(game.t)], ['Yakılan', game.kills + ' (kor ' + runStats.iz + ', ezme ' + runStats.ezme + ')'], ['Seviye', game.level], ['Lastik patlağı', runStats.patlak], ['Kor kademesi', game.kad ? game.kad + ' (sürü canı +%' + Math.round((C.kademeHp(game.kad) - 1) * 100) + ')' : 'yok'], ['Kazanılan hurda', '+' + earned + (won ? ' (şafak +' + winB + ')' : ilkEk ? ' (ilk gece payı)' : '')], ['Kazanılan kor özü', '+' + oz], ['Cüzdan (market)', save.cuzdan]];
-  if (Market.seviye() > sv) rows.push(['Yeni çöl seviyesi', Market.seviye()]);
+  if (seviye) rows.push(['Yeni çöl seviyesi', Market.seviye()]);
   if (newly.length) rows.push(['Yeni araç', newly.map(a => `<span>${a}</span>`).join(', ')]);
   if (yeniKad) rows.push(['Yeni kademe açıldı', save.kadAcik + ' · sürü daha güçlü, hurda daha bol']);
   $('sonTab').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join(''); show('sonuc');
@@ -1291,7 +1296,7 @@ function kapanis(won, zorla) {
   if (state === 'menu' || !game) return; if (!won && !zorla && !Sahne.ilk('kor-izi', 'dusus')) return showResult(false);
   const g = game, f = g.f, c = g.cars.find(q => q.alive) || g.cars[g.cars.length - 1], x0 = c.x, z0 = c.z; let yakin = [];
   for (let i = 0; i < g.NF; i++) if (f.alive[i]) yakin.push([Math.hypot(f.x[i] - c.x, f.z[i] - c.z), i]); yakin.sort((p, q) => p[0] - q[0]);
-  const t0 = g.t, son = () => { g.t = t0; showResult(won); };   // sahne süreyi uzatmaz
+  const t0 = g.t, son = () => { g.t = t0; showResult(won); }; sonucYaz(won);   // sahne süreyi uzatmaz
   if (won) {
     const h = c.h, dx = Math.cos(h), dz = Math.sin(h), gun = k => hava(karis(PAL.safak, 0xf0a060, k), karis(0x3a2c5a, 0x6f8fc0, k), karis(0xff8a3a, 0xffd08a, k), [dx, ara(0.02, 0.16, k), dz], 0.6 * (1 - k), 1); c.vf = Math.max(6, c.vf); c.vl = c.r = 0;
     const sur = (dt, gaz) => { c.inp = { t: gaz, b: 0, s: 0, h: 0 }; c.physics(dt / 2, 1); c.physics(dt / 2, 1); g.collideCar(c); };

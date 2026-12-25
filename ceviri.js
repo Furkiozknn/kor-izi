@@ -183,6 +183,7 @@ window.CEVIRI = [
   ["Külyutan", "Ash Eater"],
   ["SV #", "LV #"],
   ["#. OYUNCU", "PLAYER #"],
+  ["#. OYUNCU: LASTİK PATLADI!", "PLAYER #: TIRE BURST!"],
   ["1. OYUNCUNUN ARACI", "PLAYER 1'S CAR"],
   ["2. OYUNCUNUN ARACI", "PLAYER 2'S CAR"],
   ["#. saat", "hour #"],
