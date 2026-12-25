@@ -1129,7 +1129,19 @@ function startGame(o) {
   camT = { x: 0, z: 0, d: 40 }; state = 'play'; show(null); $('hud').classList.add('on'); $('dokun').classList.toggle('on', isTouch && players === 1); tusYer = null;
   for (const p of [0, 1]) document.querySelector('.oy.p' + p).style.display = p < players ? 'block' : 'none';
   save.oyun++; persist(); audioInit(); note(game.pools.length && !save.petrolGor ? 'Petrolün üstünde kay: birikinti tutuşur, sen çık!' : save.oyun % 2 ? 'Kay ve iz bırak! Kor sürüyü yakar.' : 'İzini çember yapıp kapat: içindeki sürü tutuşur!', '#ffb347', 3.5);
+  yol = o.atolye || players > 1 || (save.oyun > 1 && save.enCok >= 10) ? null : { i: 0, t: 0 }; if (yol && !game.kad) game.need = Math.min(game.need, 6);   // ilk yükseltme kartı yarım dakikada gelir
 }
+// İlk gece rehberi: gaz, kayma, kor ve mavi hurda; sıradakine ancak yapınca geçer. 10 düşman yakmış oyuncuya çıkmaz.
+let yol = null;
+function rehber(dt) {
+  if (!yol) return; const c = game.cars[0], d = Ortak.dok; yol.t += dt;
+  const y = (s, sn) => { if (notT < 0.3 || $('not').textContent === yol.son) note(s, '#ffb347', sn); yol.son = $('not').textContent; }, sira = () => { yol.i++; yol.t = 0; };
+  if (yol.i === 0) { if (c.speed() > 7) sira(); else y(d ? 'GAZ düğmesini basılı tut' : 'W ya da yukarı ok: gaz', 0.5); }
+  else if (yol.i === 1) { if (c.trailOn && yol.t > 1) sira(); else y(d ? 'Dönerken KAY düğmesine bas: arkanda kor izi kalır' : 'Dönerken Boşluk tuşuna bas: arkanda kor izi kalır', 0.5); }
+  else if (yol.i === 2) { if (yol.t > 4) sira(); else y('Kor sürüyü yakar. Sürüyü izinin üstüne çek!', 0.5); }
+  else if (yol.i === 3) { if (game.scrap > 0) { yol = null; return; } if (game.gems.length) y('Mavi hurdayı topla: çubuk dolunca yükseltme seçersin', 0.5); }
+}
+
 window.__start = startGame;
 function bombaGoster() { const v = game.bomba > 0; $('dokun').classList.toggle('bom', v); $('hazir').textContent = v ? 'F · KOR BOMBASI HAZIR' : ''; }
 function bombaAt() { if (state !== 'play' || !game) return; const i = game.cars[0].alive ? 0 : 1; if (!game.bombaAt(i)) return; Market.kullan('bomba', true); bombaGoster(); }
@@ -1414,6 +1426,7 @@ function frame(now) {
     while (acc >= DT && n < 5) { acc -= DT; n++;
       const inp = window.__inp || game.cars.map((c, p) => inputFor(p, players)); game.step(inp); onEvents(); if (state === 'sahne') { acc = 0; break; }
       if (game.choice) { showChoice(); acc = 0; break; } if (game.over) break; }
+    if (state === 'play' && !game.over) rehber(dtr);
     if (state === 'play' && game.over && !runStats.done) { runStats.done = true; }
   }
   if (state === 'sahne') Sahne.kare(dtr);
