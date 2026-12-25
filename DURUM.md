@@ -1,4 +1,4 @@
-# Kor İzi (18. Drift Kaçış) — durum (25 Ara 2026, v0.16.1)
+# Kor İzi (18. Drift Kaçış) — durum (25 Ara 2026, v0.16.2)
 
 Tek `index.html`, three.js 0.160 (`three/` klasörü). Üstten görünümlü araçla hayatta kalma: kay, arkanda kor izi bırak, sürüyü yak, şafağa (8 dakika) kadar dayan.
 
@@ -177,6 +177,9 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Üstten görünümlü ara
 
 ## v0.16.1 (25.12.2026)
 - Gece bitince kapanış sahnesi sürerken oyun kapansa da kazanılan hurda, kor özü ve şafak yazılır. Sönen bir iz parçası eski izlerin sürüyü yakmasını artık kesmez. Bütün yükseltmeler doluyken oyun boş seçim ekranında kilitlenmez; İngilizcede kalan metinler çevrildi.
+
+## v0.16.2 (25.12.2026)
+- İlk gecede rehber adım adım gider: önce gaz, sonra dönerken kayma, korun ne yaptığı ve mavi hurda. Yapmadan sıradaki yazıya geçmez, telefonda ekrandaki düğmenin adını söyler. İlk yükseltme kartı daha erken gelir. Daha önce oynamış oyuncuda hiçbir şey değişmez.
 
 ## Sonraki güncelleme (liste, 24.12.2026)
 

@@ -97,6 +97,7 @@ Android tablette denendi (Galaxy Tab A7). Gerçek oyuncuyla, oyun koluyla ve tel
 - `v0.15.1`: duraklatınca, seviye seçerken ve gece bitince ipucu yazısı başlığın üstüne binmez; yan tutulan küçük telefonda duraklat düğmesinin altına girmez.
 - `v0.16.0`: marketteki her ürünün artık oyunun içinden çekilmiş resmi var. Atölye, gece çantası, kor renkleri ve boyaların ne yaptığı okumadan anlaşılır; kilit, kademe ve stok resmin üstünde görünür.
 - `v0.16.1`: gece bitince kapanış sahnesi sürerken oyun kapansa da kazanılan hurda, kor özü ve şafak yazılır. Sönen bir iz parçası eski izlerin sürüyü yakmasını artık kesmez. Bütün yükseltmeler doluyken oyun boş seçim ekranında kilitlenmez; İngilizcede kalan metinler çevrildi.
+- `v0.16.2`: ilk gecede rehber adım adım gider: önce gaz, sonra dönerken kayma, korun ne yaptığı ve mavi hurda. Yapmadan sıradaki yazıya geçmez, telefonda ekrandaki düğmenin adını söyler. İlk yükseltme kartı daha erken gelir. Daha önce oynamış oyuncuda hiçbir şey değişmez.
 
 ## Lisans
 
